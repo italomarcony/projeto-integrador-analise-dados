@@ -51,12 +51,12 @@ O enunciado estabelece que **todos os integrantes deverão participar** da apres
 - **Roteiro de raciocínio:**
   - Enuncie a questão central: *quais fatores demográficos, antropométricos e comportamentais explicam a variação do Custo Médico Individual de Beneficiários de planos de saúde, e qual especificação linear equilibra melhor interpretação, pressupostos e predição em dólares (USD)?*
   - Explique a escolha técnica: como o **Custo Médico Individual** (`charges`) é uma variável resposta quantitativa contínua em dólares anuais, o problema exige **regressão linear** (Opção A), comparando três especificações progressivas sobre a mesma escala.
-  - Apresente brevemente as três hipóteses iniciais formuladas antes da modelagem: (H1) tabagismo como principal divisor de custos; (H2) amplificação do efeito do IMC entre fumantes; (H3) crescimento dos custos com a idade e efeito marginal reduzido de sexo e região após controle conjunto.
+  - Apresente brevemente as quatro hipóteses iniciais formuladas antes da modelagem: (H1) a idade (`age`) apresenta associação positiva com o **Custo Médico Individual**; (H2) o tabagismo (`smoker`) exerce o maior efeito positivo isolado sobre o **Custo Médico Individual**; (H3) o efeito do IMC (`bmi`) é potencializado entre fumantes pela interação `bmi × smoker`; e (H4) sexo (`sex`) e região (`region`) apresentam contribuição explicativa marginal ou estatisticamente não significativa após o controle conjunto dos demais fatores.
 
 ### Slide 3 — Tópico 2: Base de Dados e Preparação (`01:35–02:35` | 1 min 00 s)
 - **Objetivo da fala:** Explicar as decisões de auditoria que transformam a Base Bruta em Base Tratada sem introduzir viés nem Vazamento de Dados.
 - **Roteiro de raciocínio:**
-  - Partimos da **Base Bruta** (`insurance.csv`, Lantz, 2013) com **1.338 registros** e 7 variáveis. A auditoria em Python confirmou **zero valores ausentes**, zero inconsistências de domínio e **1 registro duplicado exato** (linha #581), cuja remoção resultou na **Base Tratada** com **1.337 Beneficiários** únicos.
+  - Partimos da **Base Bruta** (`insurance.csv`, Lantz, 2019) com **1.338 registros** e 7 variáveis. A auditoria em Python confirmou **zero valores ausentes**, zero inconsistências de domínio e **1 registro duplicado exato** (registro #581), cuja remoção resultou na **Base Tratada** com **1.337 Beneficiários** únicos.
   - Enfatize a decisão crítica sobre valores extremos: pela regra de Tukey ($1{,}5 \times \text{IQR}$), 139 registros de `charges` superam US\$ 34.525 — porém **97,8% deles são Beneficiários fumantes reais**, não erros de digitação. Excluí-los artificialmente enviesaria a estimativa de risco atuarial; por isso, todos os extremos legítimos foram preservados.
   - Destaque a assimetria da resposta (média de US\$ 13.279 vs. mediana de US\$ 9.386) e o contraste categórico imediato: fumantes (20,5% da amostra) têm custo médio de US\$ 32.050 contra US\$ 8.441 entre não fumantes — quase **3,8 vezes maior** ($p < 0{,}001$).
   - Reforce que nenhuma transformação dependente de médias ou desvios-padrão foi aplicada nesta etapa, garantindo prevenção total contra **Vazamento de Dados**.
@@ -164,7 +164,7 @@ O enunciado estabelece que **todos os integrantes deverão participar** da apres
   - **Limitações honestas do estudo:**
     1. **Resíduos assimétricos à direita:** eventos médicos atípicos em não fumantes mantêm a rejeição de Shapiro-Wilk ($p < 0{,}001$), exigindo cautela em intervalos de predição individuais baseados em normalidade exata.
     2. **Variáveis clínicas omitidas:** a base não inclui comorbidades, doenças crônicas, histórico de internações ou cobertura contratual — o que explica os ~11,7% restantes da variância no teste.
-    3. **Escopo da base:** trata-se de base norte-americana (Lantz, 2013); aplicação prática no mercado brasileiro exigiria recalibração local.
+    3. **Escopo da base:** trata-se de base norte-americana (Lantz, 2019); aplicação prática no mercado brasileiro exigiria recalibração local.
   - **Trabalhos futuros:** testar Modelos Lineares Generalizados (GLM família Gamma com ligação logarítmica), regressão quantílica para a cauda superior de custos (P90/P95) com intervalos por bootstrap e bases longitudinais com histórico clínico.
 
 ### Slide 14 — Encerramento e Referências Principais (`14:30–15:00` | 30 s)

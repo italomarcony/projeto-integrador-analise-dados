@@ -71,17 +71,14 @@ def _assert_no_execution_errors_and_count_pngs(nb: nbformat.NotebookNode) -> int
     return png_count
 
 
-def _extract_parity_json(nb: nbformat.NotebookNode) -> dict:
-    """Extrai o JSON estruturado entre PARITY_JSON_START e PARITY_JSON_END da saída padrão do notebook."""
+def _collect_all_stdout(nb: nbformat.NotebookNode) -> str:
+    """Concatena toda a saída stdout de um notebook executado."""
     stdout_chunks: list[str] = []
     for cell in _code_cells(nb):
         for output in cell.get("outputs", []):
             if output.get("output_type") == "stream" and output.get("name") == "stdout":
                 stdout_chunks.append(output.get("text", ""))
-    full_stdout = "\n".join(stdout_chunks)
-    match = re.search(r"PARITY_JSON_START\s*(\{.*?\})\s*PARITY_JSON_END", full_stdout, flags=re.DOTALL)
-    assert match is not None, "Marcadores PARITY_JSON_START / PARITY_JSON_END não encontrados na saída do notebook."
-    return json.loads(match.group(1))
+    return "\n".join(stdout_chunks)
 
 
 def _assert_close(actual: float, expected: float, label: str, rtol: float = 1e-6, atol: float = 1e-6) -> None:
@@ -98,6 +95,18 @@ def _assert_full_numeric_parity(nb_data: dict, ref: dict) -> None:
     assert nb_data["dataset"]["n_clean"] == ref["dataset"]["n_clean"] == 1337
     assert nb_data["dataset"]["total_missing"] == ref["audit"]["total_missing"] == 0
     assert nb_data["dataset"]["exact_duplicates_count"] == ref["audit"]["exact_duplicates_count"] == 1
+
+    # 1b. Estatística descritiva — charges é amodal (mode is None)
+    assert nb_data["descriptive"]["charges"]["mode"] is None
+    assert nb_data["descriptive"]["charges"]["mode_count"] == 1
+    assert nb_data["descriptive"]["charges"]["is_amodal"] is True
+    assert ref["descriptive"]["quantitative"]["charges"]["mode"] is None
+    for discrete_col in ("age", "bmi", "children"):
+        _assert_close(
+            nb_data["descriptive"][discrete_col]["mode"],
+            ref["descriptive"]["quantitative"][discrete_col]["mode"],
+            f"descriptive.{discrete_col}.mode",
+        )
 
     # 2. Divisão 80/20 sem Vazamento de Dados
     assert nb_data["split"]["n_train"] == ref["split"]["n_train"] == 1069
@@ -168,6 +177,7 @@ def _assert_full_numeric_parity(nb_data: dict, ref: dict) -> None:
 
     # Seleção de candidatos de M3 no treino
     nb_cands = {c["id"]: c for c in nb_data["m3_selection_cv"]}
+    assert "M3_alternativo" in nb_cands
     for ref_c in ref["models"]["m3_selection_cv"]["candidates"]:
         cid = ref_c["id"]
         for key in ("train_r2", "train_r2_adj", "aic", "bic", "cv_r2_mean", "cv_mae_mean", "cv_rmse_mean"):
@@ -281,9 +291,17 @@ def test_notebook_builder_produces_standalone_notebook_covering_all_rubric_secti
     # Suporte a execução local (notebooks/ ou raiz) e Google Colab (arquivo local + fallback GitHub raw)
     assert "insurance.csv" in all_code
     assert "raw.githubusercontent.com/stedy/Machine-Learning-with-R-datasets" in all_code
-    assert "PARITY_JSON_START" in all_code and "PARITY_JSON_END" in all_code
+    # Saída limpa: exportação de paridade somente via variável de ambiente PARITY_OUTPUT_PATH, nunca dump bruto em stdout
+    assert "PARITY_OUTPUT_PATH" in all_code
+    assert "PARITY_JSON_START" not in all_code
+    assert "PARITY_JSON_END" not in all_code
+    assert "Amodal" in all_code
 
     md = _markdown_text(nb).lower()
+    full_source_lower = (md + "\n" + all_code).lower()
+    for forbidden in ("sinistro", "m3_final", "m3 final", "modelo final", "lantz (2013)", "lantz, 2013"):
+        assert forbidden not in full_source_lower, f"Termo proibido encontrado no notebook: {forbidden!r}"
+
     required_topics = [
         "problema de pesquisa",
         "hipóteses",
@@ -309,29 +327,30 @@ def test_notebook_builder_produces_standalone_notebook_covering_all_rubric_secti
         assert topic in md, f"Tópico obrigatório ausente na narrativa Markdown do notebook: '{topic}'"
 
 
-def test_committed_notebook_is_pre_executed_without_errors_and_matches_results_json():
-    """O notebook entregue em notebooks/analise_comparativa_regressao.ipynb está pré-executado e em paridade com results.json."""
+def test_committed_notebook_is_pre_executed_without_errors_and_has_clean_deliverable_outputs():
+    """O notebook entregue está pré-executado, contém gráficos categóricos (>=9 PNGs) e zero dump JSON bruto em stdout."""
     assert NOTEBOOK_PATH.exists(), f"Notebook não encontrado em {NOTEBOOK_PATH}. Execute python -m src.notebook_builder."
     nb = nbformat.read(NOTEBOOK_PATH, as_version=4)
     nbformat.validate(nb)
     _assert_zero_src_imports(nb)
 
     png_count = _assert_no_execution_errors_and_count_pngs(nb)
-    assert png_count >= 7, f"Esperava ao menos 7 gráficos inline renderizados no notebook, encontrei {png_count}."
+    assert png_count >= 9, f"Esperava ao menos 9 gráficos inline renderizados (incluindo barras categóricas), encontrei {png_count}."
 
-    nb_payload = _extract_parity_json(nb)
-    ref_results = json.loads(RESULTS_JSON.read_text(encoding="utf-8"))
-    _assert_full_numeric_parity(nb_payload, ref_results)
+    full_stdout = _collect_all_stdout(nb)
+    assert "PARITY_JSON_START" not in full_stdout, "Notebook entregue não deve conter dump bruto PARITY_JSON_START em stdout."
+    assert "PARITY_JSON_END" not in full_stdout, "Notebook entregue não deve conter dump bruto PARITY_JSON_END em stdout."
 
 
 def test_isolated_notebook_execution_without_repo_or_src_achieves_full_parity(tmp_path: Path):
-    """Seam 2: executa o notebook isolado apenas com insurance.csv (PYTHONPATH='') e valida paridade com results.json."""
+    """Seam 2: executa o notebook isolado apenas com insurance.csv (PYTHONPATH='') e valida paridade via PARITY_OUTPUT_PATH."""
     assert NOTEBOOK_PATH.exists(), f"Notebook não encontrado em {NOTEBOOK_PATH}."
 
     # Isola APENAS o .ipynb (com saídas limpas) e o insurance.csv fora do repositório (cenário Google Colab)
     isolated_nb = tmp_path / "analise_comparativa_regressao.ipynb"
     isolated_csv = tmp_path / "insurance.csv"
     executed_nb = tmp_path / "executed.ipynb"
+    parity_json_path = tmp_path / "parity_output.json"
 
     nb_clean = nbformat.read(NOTEBOOK_PATH, as_version=4)
     for cell in nb_clean.cells:
@@ -344,6 +363,7 @@ def test_isolated_notebook_execution_without_repo_or_src_achieves_full_parity(tm
 
     env = os.environ.copy()
     env["PYTHONPATH"] = ""
+    env["PARITY_OUTPUT_PATH"] = str(parity_json_path)
     env.pop("MPLBACKEND", None)
 
     cmd = [
@@ -368,8 +388,10 @@ def test_isolated_notebook_execution_without_repo_or_src_achieves_full_parity(tm
     nb_exec = nbformat.read(executed_nb, as_version=4)
     nbformat.validate(nb_exec)
     png_count = _assert_no_execution_errors_and_count_pngs(nb_exec)
-    assert png_count >= 7, f"Esperava ao menos 7 figuras renderizadas na execução isolada, encontrei {png_count}."
+    assert png_count >= 9, f"Esperava ao menos 9 figuras renderizadas na execução isolada, encontrei {png_count}."
+    assert "PARITY_JSON_START" not in _collect_all_stdout(nb_exec)
 
-    nb_payload = _extract_parity_json(nb_exec)
+    assert parity_json_path.exists(), "Notebook não gravou o arquivo de paridade definido por PARITY_OUTPUT_PATH."
+    nb_payload = json.loads(parity_json_path.read_text(encoding="utf-8"))
     ref_results = json.loads(RESULTS_JSON.read_text(encoding="utf-8"))
     _assert_full_numeric_parity(nb_payload, ref_results)

@@ -2,7 +2,7 @@
   "dataset": {
     "name": "Medical Cost Personal Dataset",
     "source_url": "https://raw.githubusercontent.com/stedy/Machine-Learning-with-R-datasets/master/insurance.csv",
-    "reference": "Lantz, B. (2013). Machine Learning with R. Packt Publishing.",
+    "reference": "Lantz, B. (2019). Machine Learning with R: Expert Techniques for Predictive Modeling (3rd ed.). Packt Publishing.",
     "raw_path": "data/raw/insurance.csv",
     "raw_sha256": "505c1cbc2e63d0363bac59501563df2530aadf4cdb9cfee226f4ef32f5468281",
     "target_column": "charges",
@@ -163,6 +163,8 @@
         "median": 39.0,
         "mode": 18.0,
         "mode_count": 69,
+        "is_amodal": false,
+        "mode_label": "18.0",
         "variance": 197.243282,
         "std": 14.044333,
         "min": 18.0,
@@ -181,6 +183,8 @@
         "median": 30.4,
         "mode": 32.3,
         "mode_count": 13,
+        "is_amodal": false,
+        "mode_label": "32.3",
         "variance": 37.215715,
         "std": 6.100468,
         "min": 15.96,
@@ -199,6 +203,8 @@
         "median": 1.0,
         "mode": 0.0,
         "mode_count": 573,
+        "is_amodal": false,
+        "mode_label": "0.0",
         "variance": 1.453402,
         "std": 1.205571,
         "min": 0.0,
@@ -215,8 +221,10 @@
         "n": 1337,
         "mean": 13279.121487,
         "median": 9386.1613,
-        "mode": 1121.8739,
+        "mode": null,
         "mode_count": 1,
+        "is_amodal": true,
+        "mode_label": "Amodal",
         "variance": 146660811.006009,
         "std": 12110.359656,
         "min": 1121.8739,
@@ -1552,7 +1560,7 @@
       "criterion": "Menor RMSE médio em validação cruzada 5-fold estritamente no Conjunto de Treinamento, aliado à parcimônia (AIC/BIC) e significância inferencial (clássica e HC3).",
       "cv_folds": 5,
       "random_state": 42,
-      "selected_candidate": "M3_final",
+      "selected_candidate": "M3_alternativo",
       "candidates": [
         {
           "id": "M2_full",
@@ -1620,8 +1628,8 @@
           "cv_rmse_std": 149.644584
         },
         {
-          "id": "M3_final",
-          "label": "M3 Final (age, bmi, children, smoker, bmi × smoker, age²)",
+          "id": "M3_alternativo",
+          "label": "Modelo Múltiplo Alternativo (M3: age, bmi, children, smoker, bmi × smoker, age²)",
           "n_predictors": 6,
           "predictors": [
             "age",
@@ -1642,7 +1650,7 @@
           "cv_rmse_std": 115.042363
         }
       ],
-      "justification": "No Conjunto de Treinamento, sex_male (p = 0,787) e as dummies de region (p ≥ 0,125) não apresentaram significância estatística em M2 (tanto clássico quanto HC3); sua remoção reduziu AIC/BIC e melhorou o RMSE em CV 5-fold. A inclusão da interação bmi × smoker (motivada pela EDA e pelos resíduos de M2) reduziu o RMSE em CV em mais de US$ 1.150, e a adição do termo quadrático age² promoveu ganho adicional consistente em AIC, BIC, R² ajustado e RMSE em CV 5-fold (com menor desvio-padrão entre folds), preservando os efeitos principais age e bmi pelo princípio da hierarquia marginal e mantendo charges em USD."
+      "justification": "No Conjunto de Treinamento, sex_male (p = 0,787) e as dummies de region (p ≥ 0,125) não apresentaram significância estatística em M2 (tanto clássico quanto HC3); sua remoção reduziu AIC/BIC e melhorou o RMSE em CV 5-fold. A inclusão da interação bmi × smoker (motivada pela EDA e pelos resíduos de M2) reduziu o RMSE em CV em US$ 1.159,42, e a adição do termo quadrático age² promoveu ganho adicional consistente em AIC, BIC, R² ajustado e RMSE em CV 5-fold (com menor desvio-padrão entre folds), preservando os efeitos principais age e bmi pelo princípio da hierarquia marginal e mantendo charges em USD."
     }
   },
   "diagnostics": {
@@ -1785,7 +1793,7 @@
           }
         ],
         "decisao": "Nenhuma observação ultrapassa o limiar crítico D_i > 1,0 (máximo D = 0.0145); há 81 observações (7.6%) acima do limiar exploratório conservador 4/n = 0.00374, preservadas na amostra.",
-        "interpretacao": "Os coeficientes do Modelo Simples (M1) não são dominados por nenhum Beneficiário isolado (D_máx = 0.0145 ≪ 1,0). As observações com maior Distância de Cook correspondem a casos reais de custos médicos elevados inesperados (como não fumantes com sinistros atípicos ou fumantes com IMC extremo), cuja exclusão arbitrária enviesaria o risco atuarial.",
+        "interpretacao": "Os coeficientes do Modelo Simples (M1) não são dominados por nenhum Beneficiário isolado (D_máx = 0.0145 ≪ 1,0). As observações com maior Distância de Cook correspondem a casos reais de custos médicos elevados inesperados (como não fumantes com despesas médicas atípicas ou fumantes com IMC extremo), cuja exclusão arbitrária enviesaria o risco atuarial.",
         "limitacoes": "O ponto de corte 4/n é conservador em amostras grandes (n = 1.069) e tende a sinalizar cerca de 5%–8% das observações mesmo em dados legítimos; por isso deve ser interpretado em conjunto com o limiar D_i > 1,0 e a plausibilidade substantiva dos registros."
       }
     },
@@ -1939,7 +1947,7 @@
           }
         ],
         "decisao": "Nenhuma observação ultrapassa o limiar crítico D_i > 1,0 (máximo D = 0.0260); há 67 observações (6.3%) acima do limiar exploratório conservador 4/n = 0.00374, preservadas na amostra.",
-        "interpretacao": "Os coeficientes do Modelo Múltiplo Padrão (M2) não são dominados por nenhum Beneficiário isolado (D_máx = 0.0260 ≪ 1,0). As observações com maior Distância de Cook correspondem a casos reais de custos médicos elevados inesperados (como não fumantes com sinistros atípicos ou fumantes com IMC extremo), cuja exclusão arbitrária enviesaria o risco atuarial.",
+        "interpretacao": "Os coeficientes do Modelo Múltiplo Padrão (M2) não são dominados por nenhum Beneficiário isolado (D_máx = 0.0260 ≪ 1,0). As observações com maior Distância de Cook correspondem a casos reais de custos médicos elevados inesperados (como não fumantes com despesas médicas atípicas ou fumantes com IMC extremo), cuja exclusão arbitrária enviesaria o risco atuarial.",
         "limitacoes": "O ponto de corte 4/n é conservador em amostras grandes (n = 1.069) e tende a sinalizar cerca de 5%–8% das observações mesmo em dados legítimos; por isso deve ser interpretado em conjunto com o limiar D_i > 1,0 e a plausibilidade substantiva dos registros."
       }
     },
@@ -1952,7 +1960,7 @@
         "corr_fitted_resid": 0.0,
         "corr_fitted_abs_resid": 0.159006,
         "corr_fitted_sq_resid": 0.049227,
-        "interpretacao": "Com a introdução da interação bmi × smoker e do termo quadrático age², a nuvem de resíduos concentra-se de forma muito mais homogênea ao redor da linha zero ao longo de toda a faixa de valores ajustados, eliminando o padrão sistemático observado em M1 e M2 (permanecendo apenas uma cauda superior assimétrica de sinistros atípicos elevados).",
+        "interpretacao": "Com a introdução da interação bmi × smoker e do termo quadrático age², a nuvem de resíduos concentra-se de forma muito mais homogênea ao redor da linha zero ao longo de toda a faixa de valores ajustados, eliminando o padrão sistemático observado em M1 e M2 (permanecendo apenas uma cauda superior assimétrica de despesas médicas atípicas elevadas).",
         "limitacoes": "A inspeção gráfica de resíduos vs. valores ajustados é qualitativa e sensível à sobreposição de pontos; por isso é complementada pela curva suavizada LOWESS e pelos testes formais de Breusch-Pagan e validação cruzada."
       },
       "normalidade": {
@@ -2100,7 +2108,7 @@
           }
         ],
         "decisao": "Nenhuma observação ultrapassa o limiar crítico D_i > 1,0 (máximo D = 0.1075); há 70 observações (6.5%) acima do limiar exploratório conservador 4/n = 0.00374, preservadas na amostra.",
-        "interpretacao": "Os coeficientes do Modelo Múltiplo Alternativo (M3) não são dominados por nenhum Beneficiário isolado (D_máx = 0.1075 ≪ 1,0). As observações com maior Distância de Cook correspondem a casos reais de custos médicos elevados inesperados (como não fumantes com sinistros atípicos ou fumantes com IMC extremo), cuja exclusão arbitrária enviesaria o risco atuarial.",
+        "interpretacao": "Os coeficientes do Modelo Múltiplo Alternativo (M3) não são dominados por nenhum Beneficiário isolado (D_máx = 0.1075 ≪ 1,0). As observações com maior Distância de Cook correspondem a casos reais de custos médicos elevados inesperados (como não fumantes com despesas médicas atípicas ou fumantes com IMC extremo), cuja exclusão arbitrária enviesaria o risco atuarial.",
         "limitacoes": "O ponto de corte 4/n é conservador em amostras grandes (n = 1.069) e tende a sinalizar cerca de 5%–8% das observações mesmo em dados legítimos; por isso deve ser interpretado em conjunto com o limiar D_i > 1,0 e a plausibilidade substantiva dos registros."
       }
     },
@@ -2155,7 +2163,7 @@
   "test_evaluation": {
     "n_test": 268,
     "scale": "USD",
-    "evaluation_policy": "Avaliação executada uma única vez no Conjunto de Teste (20% = 268 Beneficiários), utilizando exclusivamente os parâmetros estimados no Conjunto de Treinamento.",
+    "evaluation_policy": "Avaliação executada uma única vez no Conjunto de Teste (268 Beneficiários), utilizando exclusivamente os parâmetros estimados no Conjunto de Treinamento.",
     "models": {
       "M1": {
         "id": "M1",

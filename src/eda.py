@@ -9,13 +9,10 @@ import pandas as pd
 from scipy import stats
 
 from src.data import CATEGORICAL_FEATURES, NUMERIC_FEATURES, QUANTITATIVE_COLUMNS, TARGET_COLUMN
+from src.utils import round_float
 
 
 CORRELATION_VARIABLES = ("age", "bmi", "children", "smoker_yes", "sex_male", TARGET_COLUMN)
-
-
-def _round_float(value: float, digits: int = 6) -> float:
-    return round(float(value), digits)
 
 
 def compute_descriptive_statistics(base_tratada: pd.DataFrame) -> dict[str, Any]:
@@ -24,7 +21,10 @@ def compute_descriptive_statistics(base_tratada: pd.DataFrame) -> dict[str, Any]
     for col in QUANTITATIVE_COLUMNS:
         series = base_tratada[col].astype(float)
         modes = series.mode()
-        mode_value = _round_float(modes.iloc[0]) if not modes.empty else None
+        mode_count = int((series == modes.iloc[0]).sum()) if not modes.empty else 0
+        is_amodal = mode_count <= 1
+        mode_value = None if is_amodal else round_float(modes.iloc[0])
+        mode_label = "Amodal" if is_amodal else str(mode_value)
         q1 = float(series.quantile(0.25))
         q2 = float(series.quantile(0.50))
         q3 = float(series.quantile(0.75))
@@ -33,21 +33,23 @@ def compute_descriptive_statistics(base_tratada: pd.DataFrame) -> dict[str, Any]
 
         quantitative[col] = {
             "n": int(series.count()),
-            "mean": _round_float(series.mean()),
-            "median": _round_float(q2),
+            "mean": round_float(series.mean()),
+            "median": round_float(q2),
             "mode": mode_value,
-            "mode_count": int((series == modes.iloc[0]).sum()) if not modes.empty else 0,
-            "variance": _round_float(series.var(ddof=1)),
-            "std": _round_float(series.std(ddof=1)),
-            "min": _round_float(min_val),
-            "max": _round_float(max_val),
-            "range": _round_float(max_val - min_val),
-            "q1": _round_float(q1),
-            "q2": _round_float(q2),
-            "q3": _round_float(q3),
-            "iqr": _round_float(q3 - q1),
-            "skewness": _round_float(series.skew()),
-            "kurtosis": _round_float(series.kurt()),
+            "mode_count": mode_count,
+            "is_amodal": is_amodal,
+            "mode_label": mode_label,
+            "variance": round_float(series.var(ddof=1)),
+            "std": round_float(series.std(ddof=1)),
+            "min": round_float(min_val),
+            "max": round_float(max_val),
+            "range": round_float(max_val - min_val),
+            "q1": round_float(q1),
+            "q2": round_float(q2),
+            "q3": round_float(q3),
+            "iqr": round_float(q3 - q1),
+            "skewness": round_float(series.skew()),
+            "kurtosis": round_float(series.kurt()),
         }
 
     n_total = len(base_tratada)
@@ -60,8 +62,8 @@ def compute_descriptive_statistics(base_tratada: pd.DataFrame) -> dict[str, Any]
             proportion = count / n_total if n_total else 0.0
             categories[str(cat_name)] = {
                 "count": count,
-                "proportion": _round_float(proportion, 6),
-                "percentage": _round_float(proportion * 100.0, 4),
+                "proportion": round_float(proportion, 6),
+                "percentage": round_float(proportion * 100.0, 4),
             }
         categorical[col] = {
             "categories": categories,
@@ -76,14 +78,14 @@ def compute_descriptive_statistics(base_tratada: pd.DataFrame) -> dict[str, Any]
             s = group_df[TARGET_COLUMN].astype(float)
             grouped[str(cat_key)] = {
                 "n": int(len(s)),
-                "mean": _round_float(s.mean()),
-                "median": _round_float(s.median()),
-                "std": _round_float(s.std(ddof=1)) if len(s) > 1 else 0.0,
-                "min": _round_float(s.min()),
-                "max": _round_float(s.max()),
-                "q1": _round_float(s.quantile(0.25)),
-                "q3": _round_float(s.quantile(0.75)),
-                "iqr": _round_float(s.quantile(0.75) - s.quantile(0.25)),
+                "mean": round_float(s.mean()),
+                "median": round_float(s.median()),
+                "std": round_float(s.std(ddof=1)) if len(s) > 1 else 0.0,
+                "min": round_float(s.min()),
+                "max": round_float(s.max()),
+                "q1": round_float(s.quantile(0.25)),
+                "q3": round_float(s.quantile(0.75)),
+                "iqr": round_float(s.quantile(0.75) - s.quantile(0.25)),
             }
         charges_by_category[col] = grouped
 
@@ -133,11 +135,11 @@ def compute_correlations_and_eda_answers(
     spearman_df = corr_df.corr(method="spearman")
 
     pearson_matrix = {
-        v1: {v2: _round_float(pearson_df.loc[v1, v2]) for v2 in variables}
+        v1: {v2: round_float(pearson_df.loc[v1, v2]) for v2 in variables}
         for v1 in variables
     }
     spearman_matrix = {
-        v1: {v2: _round_float(spearman_df.loc[v1, v2]) for v2 in variables}
+        v1: {v2: round_float(spearman_df.loc[v1, v2]) for v2 in variables}
         for v1 in variables
     }
 
@@ -149,11 +151,11 @@ def compute_correlations_and_eda_answers(
         pr, pp = stats.pearsonr(x, y)
         sr, sp = stats.spearmanr(x, y)
         pearson_with_charges[col] = {
-            "r": _round_float(pr),
+            "r": round_float(pr),
             "p_value": float(pp),
         }
         spearman_with_charges[col] = {
-            "rho": _round_float(sr),
+            "rho": round_float(sr),
             "p_value": float(sp),
         }
 
@@ -177,32 +179,32 @@ def compute_correlations_and_eda_answers(
 
     categorical_associations: dict[str, dict[str, Any]] = {
         "smoker": {
-            "mean_yes_usd": _round_float(smoker_yes.mean()),
-            "mean_no_usd": _round_float(smoker_no.mean()),
-            "mean_diff_usd": _round_float(smoker_yes.mean() - smoker_no.mean()),
-            "ratio_yes_to_no": _round_float(smoker_yes.mean() / smoker_no.mean()),
-            "welch_t": _round_float(smoker_t),
+            "mean_yes_usd": round_float(smoker_yes.mean()),
+            "mean_no_usd": round_float(smoker_no.mean()),
+            "mean_diff_usd": round_float(smoker_yes.mean() - smoker_no.mean()),
+            "ratio_yes_to_no": round_float(smoker_yes.mean() / smoker_no.mean()),
+            "welch_t": round_float(smoker_t),
             "welch_p_value": float(smoker_tp),
-            "mann_whitney_u": _round_float(smoker_u),
+            "mann_whitney_u": round_float(smoker_u),
             "mann_whitney_p_value": float(smoker_up),
-            "eta_squared": _round_float(_eta_squared(base_tratada, "smoker")),
+            "eta_squared": round_float(_eta_squared(base_tratada, "smoker")),
         },
         "sex": {
-            "mean_male_usd": _round_float(sex_male.mean()),
-            "mean_female_usd": _round_float(sex_female.mean()),
-            "mean_diff_usd": _round_float(sex_male.mean() - sex_female.mean()),
-            "welch_t": _round_float(sex_t),
+            "mean_male_usd": round_float(sex_male.mean()),
+            "mean_female_usd": round_float(sex_female.mean()),
+            "mean_diff_usd": round_float(sex_male.mean() - sex_female.mean()),
+            "welch_t": round_float(sex_t),
             "welch_p_value": float(sex_tp),
-            "mann_whitney_u": _round_float(sex_u),
+            "mann_whitney_u": round_float(sex_u),
             "mann_whitney_p_value": float(sex_up),
-            "eta_squared": _round_float(_eta_squared(base_tratada, "sex")),
+            "eta_squared": round_float(_eta_squared(base_tratada, "sex")),
         },
         "region": {
-            "anova_f": _round_float(region_f),
+            "anova_f": round_float(region_f),
             "anova_p_value": float(region_fp),
-            "kruskal_h": _round_float(region_h),
+            "kruskal_h": round_float(region_h),
             "kruskal_p_value": float(region_hp),
-            "eta_squared": _round_float(_eta_squared(base_tratada, "region")),
+            "eta_squared": round_float(_eta_squared(base_tratada, "region")),
         },
     }
 
@@ -212,7 +214,7 @@ def compute_correlations_and_eda_answers(
             {
                 "variable": col,
                 "pearson_r": pearson_with_charges[col]["r"],
-                "abs_pearson_r": _round_float(abs(pearson_with_charges[col]["r"])),
+                "abs_pearson_r": round_float(abs(pearson_with_charges[col]["r"])),
                 "spearman_rho": spearman_with_charges[col]["rho"],
                 "pearson_p_value": pearson_with_charges[col]["p_value"],
             }
@@ -231,18 +233,18 @@ def compute_correlations_and_eda_answers(
         bsr, bsp = stats.spearmanr(sub["bmi"], sub[TARGET_COLUMN])
         bmi_by_smoker[status] = {
             "n": int(len(sub)),
-            "pearson_r": _round_float(br),
+            "pearson_r": round_float(br),
             "pearson_p_value": float(bp),
-            "spearman_rho": _round_float(bsr),
+            "spearman_rho": round_float(bsr),
             "spearman_p_value": float(bsp),
         }
         ar, ap = stats.pearsonr(sub["age"], sub[TARGET_COLUMN])
         asr, asp = stats.spearmanr(sub["age"], sub[TARGET_COLUMN])
         age_by_smoker[status] = {
             "n": int(len(sub)),
-            "pearson_r": _round_float(ar),
+            "pearson_r": round_float(ar),
             "pearson_p_value": float(ap),
-            "spearman_rho": _round_float(asr),
+            "spearman_rho": round_float(asr),
             "spearman_p_value": float(asp),
         }
 
@@ -265,9 +267,9 @@ def compute_correlations_and_eda_answers(
                 {
                     "var_1": v1,
                     "var_2": v2,
-                    "pearson_r": _round_float(pr),
-                    "abs_pearson_r": _round_float(abs(pr)),
-                    "spearman_rho": _round_float(sr),
+                    "pearson_r": round_float(pr),
+                    "abs_pearson_r": round_float(abs(pr)),
+                    "spearman_rho": round_float(sr),
                 }
             )
     predictor_pairs.sort(key=lambda item: item["abs_pearson_r"], reverse=True)
@@ -308,7 +310,7 @@ def compute_correlations_and_eda_answers(
             "charges_iqr_count": audit["extremes_iqr"]["charges"]["count"],
             "charges_iqr_percentage": audit["extremes_iqr"]["charges"]["percentage"],
             "charges_upper_fence_usd": audit["extremes_iqr"]["charges"]["upper_fence"],
-            "smoker_percentage_among_charges_outliers": _round_float(smoker_share_in_charges_outliers, 4),
+            "smoker_percentage_among_charges_outliers": round_float(smoker_share_in_charges_outliers, 4),
             "bmi_iqr_count": audit["extremes_iqr"]["bmi"]["count"],
             "bmi_iqr_percentage": audit["extremes_iqr"]["bmi"]["percentage"],
             "bmi_upper_fence": audit["extremes_iqr"]["bmi"]["upper_fence"],

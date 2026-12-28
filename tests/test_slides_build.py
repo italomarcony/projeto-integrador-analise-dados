@@ -187,9 +187,46 @@ def test_slides_cover_all_8_mandatory_topics_embed_charts_notes_and_dynamic_resu
     for token in expected_dynamic_tokens:
         assert token in full_text, f"Valor dinâmico de results.json ausente nos slides: {token!r}"
 
-    # 5) Consistência terminológica com GLOSSARY.md (evitar anti-termos)
-    for forbidden in ("data leakage", "train set", "test set", "raw data", "holdout"):
-        assert forbidden not in full_text_lower, f"Anti-termo do GLOSSARY.md encontrado: {forbidden!r}"
+    # 5) Consistência terminológica com GLOSSARY.md e Lantz (2019) nos slides e notas do apresentador
+    all_notes_lower = "\n".join(sl.notes_slide.notes_text_frame.text for sl in prs.slides).lower()
+    combined_lower = full_text_lower + "\n" + all_notes_lower
+    for forbidden in (
+        "data leakage",
+        "train set",
+        "test set",
+        "raw data",
+        "holdout",
+        "sinistro",
+        "m3_final",
+        "m3 final",
+        "modelo final",
+        "lantz (2013)",
+        "lantz, 2013",
+    ):
+        assert forbidden not in combined_lower, f"Termo proibido encontrado nos slides/notas: {forbidden!r}"
+
+    # 6) Unificação das 4 hipóteses (H1–H4) no Slide 2 e citação consistente Lantz (2019)
+    slide2_text = per_slide_texts[1]
+    for hyp in ("H1", "H2", "H3", "H4"):
+        assert hyp in slide2_text, f"Hipótese {hyp} ausente no Slide 2"
+    assert "Lantz (2019)" in full_text and "2019" in per_slide_texts[-1]
+
+    # 7) Reatividade dinâmica nas Speaker Notes (zero métricas hardcoded)
+    custom_results = json.loads(RESULTS_JSON.read_text(encoding="utf-8"))
+    custom_results["test_evaluation"]["models"]["M3"]["rmse"] = 4321.98
+    custom_results["test_evaluation"]["comparison_table"][2]["test_rmse"] = 4321.98
+    custom_res_path = tmp_path / "custom_results.json"
+    custom_res_path.write_text(json.dumps(custom_results, ensure_ascii=False), encoding="utf-8")
+    reactive_pptx = tmp_path / "deck_reactive.pptx"
+    build_presentation(
+        results_path=custom_res_path,
+        output_path=reactive_pptx,
+        figures_dir=FIGURES_DIR,
+        metadata_path=tmp_path / "no_meta.json",
+    )
+    prs_r = Presentation(str(reactive_pptx))
+    slide10_notes = prs_r.slides[9].notes_slide.notes_text_frame.text
+    assert "4.321,98" in slide10_notes, "Speaker Notes do Slide 10 devem interpolar dinamicamente o RMSE de M3"
 
 
 def test_timed_script_covers_4_balanced_blocks_12_to_18_min_and_8_topics():
@@ -233,7 +270,7 @@ def test_timed_script_covers_4_balanced_blocks_12_to_18_min_and_8_topics():
     for n_members in ("1 integrante", "2 integrantes", "3 integrantes", "4 integrantes"):
         assert n_members in content_lower, f"Alocação ausente no roteiro: {n_members!r}"
 
-    # Cobertura dos 8 tópicos obrigatórios e raciocínio estatístico aprofundado
+    # Cobertura dos 8 tópicos obrigatórios, 4 hipóteses unificadas e raciocínio estatístico aprofundado
     required_concepts = [
         "tópico 1",
         "tópico 2",
@@ -243,6 +280,11 @@ def test_timed_script_covers_4_balanced_blocks_12_to_18_min_and_8_topics():
         "tópico 6",
         "tópico 7",
         "tópico 8",
+        "(h1)",
+        "(h2)",
+        "(h3)",
+        "(h4)",
+        "lantz, 2019",
         "vazamento de dados",
         "breusch-pagan",
         "shapiro-wilk",
@@ -258,9 +300,22 @@ def test_timed_script_covers_4_balanced_blocks_12_to_18_min_and_8_topics():
     for concept in required_concepts:
         assert concept in content_lower, f"Conceito obrigatório ausente no roteiro: {concept!r}"
 
-    # Consistência com GLOSSARY.md
-    for forbidden in ("data leakage", "train set", "test set", "raw data", "holdout"):
-        assert forbidden not in content_lower, f"Anti-termo do GLOSSARY.md no roteiro: {forbidden!r}"
+    # Consistência com GLOSSARY.md e Lantz (2019)
+    for forbidden in (
+        "data leakage",
+        "train set",
+        "test set",
+        "raw data",
+        "holdout",
+        "sinistro",
+        "linha #581",
+        "lantz, 2013",
+        "lantz (2013)",
+        "m3_final",
+        "m3 final",
+        "modelo final",
+    ):
+        assert forbidden not in content_lower, f"Termo proibido encontrado no roteiro: {forbidden!r}"
 
 
 def test_committed_presentation_pptx_exists_and_is_readable():

@@ -2,19 +2,23 @@
 
 from __future__ import annotations
 
-import hashlib
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
 
+from src.utils import round_float, sha256_file
+
 
 DATASET_NAME = "Medical Cost Personal Dataset"
 DATASET_SOURCE_URL = (
     "https://raw.githubusercontent.com/stedy/Machine-Learning-with-R-datasets/master/insurance.csv"
 )
-DATASET_REFERENCE = "Lantz, B. (2013). Machine Learning with R. Packt Publishing."
+DATASET_REFERENCE = (
+    "Lantz, B. (2019). Machine Learning with R: Expert Techniques for Predictive Modeling "
+    "(3rd ed.). Packt Publishing."
+)
 
 TARGET_COLUMN = "charges"
 TARGET_UNIT = "USD"
@@ -28,14 +32,6 @@ VALID_CATEGORIES = {
     "smoker": {"no", "yes"},
     "region": {"northeast", "northwest", "southeast", "southwest"},
 }
-
-
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(65536), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _to_native_record(row: pd.Series) -> dict[str, Any]:
@@ -175,7 +171,7 @@ def prepare_base_tratada(
         "source_url": DATASET_SOURCE_URL,
         "reference": DATASET_REFERENCE,
         "raw_path": raw_rel,
-        "raw_sha256": _sha256_file(raw_path),
+        "raw_sha256": sha256_file(raw_path),
         "target_column": TARGET_COLUMN,
         "target_unit": TARGET_UNIT,
         "numeric_features": list(NUMERIC_FEATURES),

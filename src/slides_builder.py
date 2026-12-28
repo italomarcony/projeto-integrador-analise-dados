@@ -121,7 +121,7 @@ def load_metadata(metadata_path: Path | None) -> dict[str, str]:
                 parts = []
                 for item in val:
                     if isinstance(item, dict):
-                        name = item.get("name") or item.get("nome")
+                        name = item.get("name")
                         if name:
                             parts.append(str(name))
                     elif str(item).strip():
@@ -133,13 +133,13 @@ def load_metadata(metadata_path: Path | None) -> dict[str, str]:
         return fallback
 
     return {
-        "title": _pick("title", "titulo", fallback=defaults["title"]),
-        "subtitle": _pick("subtitle", "subtitulo", fallback=defaults["subtitle"]),
-        "authors": _pick("authors", "autores", "equipe", fallback=defaults["authors"]),
-        "institution": _pick("institution", "instituicao", fallback=defaults["institution"]),
-        "course": _pick("course", "curso", fallback=defaults["course"]),
-        "discipline": _pick("discipline", "disciplina", fallback=defaults["discipline"]),
-        "date": _pick("date", "data", "semestre", "year", "ano", fallback=defaults["date"]),
+        "title": _pick("title", fallback=defaults["title"]),
+        "subtitle": _pick("subtitle", fallback=defaults["subtitle"]),
+        "authors": _pick("authors", fallback=defaults["authors"]),
+        "institution": _pick("institution", fallback=defaults["institution"]),
+        "course": _pick("course", fallback=defaults["course"]),
+        "discipline": _pick("discipline", fallback=defaults["discipline"]),
+        "date": _pick("date", "year", fallback=defaults["date"]),
     }
 
 
@@ -609,20 +609,21 @@ def _build_slide_02_problem(prs: Presentation, results: dict[str, Any]) -> None:
         font_size=10,
     )
 
-    _add_card(s, 7.00, 4.05, 5.78, 2.85, "Hipóteses Iniciais da Pesquisa", accent=AMBER, bg_color=AMBER_LIGHT)
+    _add_card(s, 7.00, 4.05, 5.78, 2.85, "Hipóteses Iniciais da Pesquisa (H1–H4)", accent=AMBER, bg_color=AMBER_LIGHT)
     _add_bullets(
         s,
         7.16,
-        4.52,
+        4.50,
         5.46,
-        2.25,
+        2.32,
         [
-            ("H1 — Tabagismo dominante", "Fumantes apresentam Custo Médico Individual substancialmente superior aos não fumantes."),
-            ("H2 — Efeito combinado IMC × Tabagismo", "IMC elevado amplifica fortemente o custo entre fumantes, gerando interação estrutural."),
-            ("H3 — Idade crescente e fatores fracos", "A idade eleva custos de forma crescente; sexo e região têm papel marginal após controle conjunto."),
+            ("H1 — Idade crescente", "A idade (`age`) apresenta associação positiva com o Custo Médico Individual."),
+            ("H2 — Tabagismo dominante", "O tabagismo (`smoker`) exerce o maior efeito positivo isolado sobre o custo."),
+            ("H3 — Interação IMC × Tabagismo", "O efeito do IMC (`bmi`) é potencializado entre fumantes (`bmi × smoker`)."),
+            ("H4 — Fatores marginais", "Sexo (`sex`) e região (`region`) têm contribuição marginal após controle conjunto."),
         ],
-        font_size=11.5,
-        space_after=8,
+        font_size=10.5,
+        space_after=4,
         lead_color=AMBER,
     )
 
@@ -631,9 +632,9 @@ def _build_slide_02_problem(prs: Presentation, results: dict[str, Any]) -> None:
         "BLOCO 1 — SLIDE 2 (00:30–01:35 | 1 min 05 s)\n"
         "Explique a relevância prática do problema (precificação atuarial e gestão de risco em saúde suplementar) "
         "e por que escolhemos Regressão Linear (Opção A): nossa variável resposta, o Custo Médico Individual (`charges`), "
-        "é quantitativa contínua em dólares anuais. Destaque as 3 hipóteses iniciais formuladas antes da modelagem — "
-        "especialmente a suspeita de efeito conjunto entre tabagismo e IMC — que guiarão a análise exploratória e a "
-        "evolução de M1 até M3.",
+        "é quantitativa contínua em dólares anuais. Destaque as 4 hipóteses iniciais (H1–H4) formuladas antes da modelagem — "
+        "idade crescente (H1), tabagismo dominante (H2), interação IMC × tabagismo (H3) e papel marginal de sexo e região (H4) — "
+        "alinhadas exatamente ao artigo científico e ao notebook.",
     )
 
 
@@ -652,16 +653,19 @@ def _build_slide_03_data_prep(prs: Presentation, results: dict[str, Any]) -> Non
     desc_q = results["descriptive"]["quantitative"]
     smoker_cat = results["correlations"]["categorical_associations_with_charges"]["smoker"]
     iqr_charges = audit["extremes_iqr"]["charges"]
+    smoker_outlier_pct = results["correlations"]["eda_questions"]["potential_outliers"][
+        "smoker_percentage_among_charges_outliers"
+    ]
 
     # Faixa superior de 4 KPIs
     kpis = [
-        (fmt_int(ds["n_raw"]), "Base Bruta (insurance.csv)", "Lantz (2013) — 7 colunas", NAVY),
+        (fmt_int(ds["n_raw"]), "Base Bruta (insurance.csv)", "Lantz (2019) — 7 colunas", NAVY),
         (f"-{fmt_int(audit['exact_duplicates_count'])}", "Duplicata Exata Removida", "Registro #581 (19 anos, NW)", AMBER),
-        (fmt_int(ds["n_clean"]), "Base Tratada Final", f"{audit['total_missing']} ausentes | 0 inconsistentes", TEAL),
+        (fmt_int(ds["n_clean"]), "Base Tratada", f"{audit['total_missing']} ausentes | 0 inconsistentes", TEAL),
         (
             f"{fmt_int(iqr_charges['count'])} ({fmt_pct(iqr_charges['percentage'], 1)})",
             "Extremos em charges Preservados",
-            f"{fmt_pct(results['correlations']['eda_questions']['potential_outliers']['smoker_percentage_among_charges_outliers'], 1)} são fumantes reais",
+            f"{fmt_pct(smoker_outlier_pct, 1)} são fumantes reais",
             NAVY,
         ),
     ]
@@ -678,10 +682,10 @@ def _build_slide_03_data_prep(prs: Presentation, results: dict[str, Any]) -> Non
         5.12,
         3.90,
         [
-            ("Fonte pública confiável", "Medical Cost Personal Dataset (Lantz, 2013), preservado integralmente como Base Bruta com verificação SHA-256."),
-            ("Limpeza determinística", "0 valores ausentes; remoção de apenas 1 duplicata exata, passando de 1.338 para 1.337 Beneficiários únicos."),
-            ("Consistência de domínio", "Idades entre 18 e 64 anos, IMC entre 15,96 e 53,13 kg/m², dependentes 0–5 e custos estritamente positivos."),
-            ("Por que preservar extremos?", "Pela regra 1,5×IQR, 139 custos superam US$ 34.525 — 97,8% são fumantes legítimos; removê-los enviesaria o risco atuarial."),
+            ("Fonte pública confiável", "Medical Cost Personal Dataset (Lantz, 2019), preservado integralmente como Base Bruta com verificação SHA-256."),
+            ("Limpeza determinística", f"{audit['total_missing']} valores ausentes; remoção de apenas {audit['exact_duplicates_count']} duplicata exata, passando de {fmt_int(ds['n_raw'])} para {fmt_int(ds['n_clean'])} Beneficiários únicos."),
+            ("Consistência de domínio", f"Idades entre {fmt_int(desc_q['age']['min'])} e {fmt_int(desc_q['age']['max'])} anos, IMC entre {fmt_dec(desc_q['bmi']['min'], 2)} e {fmt_dec(desc_q['bmi']['max'], 2)} kg/m², dependentes {fmt_int(desc_q['children']['min'])}–{fmt_int(desc_q['children']['max'])} e custos estritamente positivos."),
+            ("Por que preservar extremos?", f"Pela regra 1,5×IQR, {fmt_int(iqr_charges['count'])} custos superam {fmt_usd(iqr_charges['upper_fence'], 0)} — {fmt_pct(smoker_outlier_pct, 1)} são fumantes legítimos; removê-los enviesaria o risco atuarial."),
             ("Zero Vazamento de Dados", "Nenhuma estatística amostral (média/desvio) foi aplicada antes da divisão 80/20."),
         ],
         font_size=11.5,
@@ -1048,17 +1052,18 @@ def _build_slide_06_diag_residuals(prs: Presentation, results: dict[str, Any], f
         lead_color=AMBER,
     )
 
+    n_train = results["split"]["n_train"]
     _set_notes(
         s,
         "BLOCO 2 — SLIDE 6 (05:00–06:15 | 1 min 15 s)\n"
         "Aqui está um ponto crucial da nossa rubrica: nunca interpretar p-valores isoladamente dos gráficos! "
-        "Veja o painel da esquerda (M1): Breusch-Pagan dá p = 0,4222 (> 0,05), mas basta olhar o gráfico de resíduos "
+        f"Veja o painel da esquerda (M1): Breusch-Pagan dá p = {fmt_dec(d1['breusch_pagan_p'], 4)} (> 0,05), mas basta olhar o gráfico de resíduos "
         "para ver três bandas horizontais gigantescas — um valor-p > 0,05 não comprova homocedasticidade nem especificação correta! "
-        "No painel central (M2), a omissão da interação bmi × smoker explode a estatística de Breusch-Pagan para LM = 86,49 "
+        f"No painel central (M2), a omissão da interação bmi × smoker explode a estatística de Breusch-Pagan para LM = {fmt_dec(d2['breusch_pagan_lm'], 2)} "
         "(p < 0,001) e cria dois blocos opostos entre fumantes. No painel direito (M3), ao incluir bmi × smoker e age², "
-        "a curva LOWESS achata perto de zero e Breusch-Pagan cai para LM = 5,22 (p = 0,5157). Quanto à normalidade, "
-        "Shapiro-Wilk rejeita H₀ nos três modelos (p < 0,001) devido à cauda direita assimétrica típica de sinistros raros; "
-        "com n = 1.069 no treino, o Teorema Limite Central sustenta a validade assintótica dos testes t e F, que ainda "
+        f"a curva LOWESS achata perto de zero e Breusch-Pagan cai para LM = {fmt_dec(d3['breusch_pagan_lm'], 2)} (p = {fmt_dec(d3['breusch_pagan_p'], 4)}). Quanto à normalidade, "
+        "Shapiro-Wilk rejeita H₀ nos três modelos (p < 0,001) devido à cauda direita assimétrica típica de eventos médicos raros de alto custo; "
+        f"com n = {fmt_int(n_train)} no treino, o Teorema Limite Central sustenta a validade assintótica dos testes t e F, que ainda "
         "verificamos via Erro-Padrão Robusto (HC3).",
     )
 
@@ -1517,7 +1522,7 @@ def _build_slide_10_metrics_table(prs: Presentation, results: dict[str, Any]) ->
         "M2_full": "M2 Completo (6 var.)",
         "M2_pruned": "M2 Parcimonioso (-sex, -region)",
         "M2_pruned_interaction": "+ Interação bmi × smoker",
-        "M3_final": "M3 Final (+ age²)",
+        "M3_alternativo": "M3 Alternativo (+ age²)",
     }
     cand_rows = []
     for cand in cands:
@@ -1555,7 +1560,14 @@ def _build_slide_10_metrics_table(prs: Presentation, results: dict[str, Any]) ->
     )
 
     # Parte inferior direita: Verificação de sobreajuste
+    m2_row = comp[1]
     m3_row = comp[2]
+    by_cid = {c["id"]: c for c in cands}
+    delta_aic = by_cid["M2_full"]["aic"] - by_cid["M3_alternativo"]["aic"]
+    delta_bic = by_cid["M2_full"]["bic"] - by_cid["M3_alternativo"]["bic"]
+    inter_rmse_drop = by_cid["M2_pruned"]["cv_rmse_mean"] - by_cid["M2_pruned_interaction"]["cv_rmse_mean"]
+    cv_std_m2 = by_cid["M2_full"]["cv_rmse_std"]
+    cv_std_m3 = by_cid["M3_alternativo"]["cv_rmse_std"]
     _add_card(
         s,
         8.30,
@@ -1580,11 +1592,12 @@ def _build_slide_10_metrics_table(prs: Presentation, results: dict[str, Any]) ->
             ),
             (
                 "Mais preciso com menos termos",
-                "M3 usa 6 termos (contra 8 em M2), reduzindo AIC em 478 pontos e BIC em 488 pontos.",
+                f"M3 usa {m3_row['n_predictors']} termos (contra {m2_row['n_predictors']} em M2), "
+                f"reduzindo AIC em {fmt_dec(delta_aic, 0)} pontos e BIC em {fmt_dec(delta_bic, 0)} pontos.",
             ),
             (
                 "Salto real no erro médio",
-                f"MAE no teste cai de {fmt_usd(comp[0]['test_mae'], 0)} (M1) e {fmt_usd(comp[1]['test_mae'], 0)} (M2) "
+                f"MAE no teste cai de {fmt_usd(comp[0]['test_mae'], 0)} (M1) e {fmt_usd(m2_row['test_mae'], 0)} (M2) "
                 f"para {fmt_usd(m3_row['test_mae'], 0)} (M3).",
             ),
         ],
@@ -1597,11 +1610,11 @@ def _build_slide_10_metrics_table(prs: Presentation, results: dict[str, Any]) ->
         s,
         "BLOCO 3 — SLIDE 10 (09:35–10:30 | 55 s)\n"
         "Apresente a comparação justa em escala USD. Veja a tabela de seleção no treino (embaixo à esquerda): remover "
-        "`sex` e `region` já reduz AIC, BIC e RMSE em CV; adicionar `bmi × smoker` derruba o RMSE de CV em mais de US$ 1.150; "
-        "e incluir `age²` melhora novamente R² de CV, AIC, BIC e reduz a variabilidade entre folds (DP cai de US$ 212 para "
-        "US$ 115). Só depois de fechar essa escolha olhamos para o Conjunto de Teste selado (tabela superior): M3 vence em "
-        "todas as cinco métricas (R², R² ajustado, MAE, MSE e RMSE) usando menos parâmetros que M2 (6 vs. 8) e sem nenhum "
-        "indício de sobreajuste — seu desempenho no teste (R² = 0,8826; RMSE = US$ 4.644,67) acompanha e até supera ligeiramente "
+        f"`sex` e `region` já reduz AIC, BIC e RMSE em CV; adicionar `bmi × smoker` derruba o RMSE de CV em {fmt_usd(inter_rmse_drop, 0)}; "
+        f"e incluir `age²` melhora novamente R² de CV, AIC, BIC e reduz a variabilidade entre folds (DP cai de {fmt_usd(cv_std_m2, 0)} para "
+        f"{fmt_usd(cv_std_m3, 0)}). Só depois de fechar essa escolha olhamos para o Conjunto de Teste selado (tabela superior): M3 vence em "
+        f"todas as cinco métricas (R², R² ajustado, MAE, MSE e RMSE) usando menos parâmetros que M2 ({m3_row['n_predictors']} vs. {m2_row['n_predictors']}) e sem nenhum "
+        f"indício de sobreajuste — seu desempenho no teste (R² = {fmt_dec(m3_row['test_r2'], 4)}; RMSE = {fmt_usd(m3_row['test_rmse'], 2)}) acompanha e até supera ligeiramente "
         "o treino e a CV.",
     )
 
@@ -1856,7 +1869,7 @@ def _build_slide_13_conclusions(prs: Presentation, results: dict[str, Any]) -> N
                 "Variáveis clínicas omitidas",
                 f"Base não contém diagnósticos prévios, internações, doenças crônicas ou tipo de plano, explicando os ~{fmt_pct(unexplained_pct, 1)} de variância residual.",
             ),
-            ("Origem e escopo amostral", "Base sintético-atuarial derivada do contexto norte-americano (Lantz, 2013); generalização direta para o Brasil requer calibração local."),
+            ("Origem e escopo amostral", "Base sintético-atuarial derivada do contexto norte-americano (Lantz, 2019); generalização direta para o Brasil requer calibração local."),
         ],
         font_size=10.5,
         space_after=6,
@@ -1874,7 +1887,7 @@ def _build_slide_13_conclusions(prs: Presentation, results: dict[str, Any]) -> N
         [
             ("Modelos Lineares Generalizados (GLM)", "Testar família Gamma com ligação logarítmica para acomodar assimetria positiva e variância proporcional à média."),
             ("Regressão quantílica e intervalos robustos", "Modelar quantis superiores (P90/P95) e usar bootstrap para intervalos de predição calibrados."),
-            ("Dados longitudinais", "Incorporar histórico clínico para separar efeitos de idade, coorte e sinistralidade recorrente."),
+            ("Dados longitudinais", "Incorporar histórico clínico para separar efeitos de idade, coorte e custos recorrentes."),
         ],
         font_size=10.5,
         space_after=5,
@@ -1885,10 +1898,10 @@ def _build_slide_13_conclusions(prs: Presentation, results: dict[str, Any]) -> N
         s,
         "BLOCO 4 — SLIDE 13 (12:55–14:30 | 1 min 35 s)\n"
         "Retome diretamente a pergunta de pesquisa e sintetize o arco completo: mostramos que a combinação de tabagismo "
-        "com IMC elevado (bmi × smoker), a aceleração da idade (age²) e o número de dependentes explicam 88,3% da variação "
+        f"com IMC elevado (bmi × smoker), a aceleração da idade (age²) e o número de dependentes explicam {fmt_pct(m3_t['r2'] * 100, 1)} da variação "
         "do Custo Médico Individual no Conjunto de Teste selado. Seja transparente e maduro ao discutir as limitações: "
         "a assimetria dos resíduos em eventos raros de não fumantes, a ausência de histórico clínico/comorbidades que "
-        "explica os ~12% restantes da variância e a natureza norte-americana da base de Lantz (2013). Como próximos passos "
+        f"explica os ~{fmt_pct(unexplained_pct, 1)} restantes da variância e a natureza norte-americana da base de Lantz (2019). Como próximos passos "
         "naturais, indique GLMs com distribuição Gamma, regressão quantílica para cauda alta e bases longitudinais.",
     )
 
@@ -1921,7 +1934,7 @@ def _build_slide_14_closing(prs: Presentation, meta: dict[str, str]) -> None:
         "FOX, J. Applied Regression Analysis and Generalized Linear Models. 3. ed. Thousand Oaks: SAGE, 2016.",
         "GUJARATI, D. N.; PORTER, D. C. Econometria Básica. 5. ed. Porto Alegre: AMGH, 2011.",
         "KUTNER, M. H.; NACHTSHEIM, C. J.; NETER, J.; LI, W. Applied Linear Statistical Models. 5. ed. New York: McGraw-Hill, 2005.",
-        "LANTZ, B. Machine Learning with R (Medical Cost Personal Dataset — insurance.csv). Birmingham: Packt Publishing, 2013.",
+        "LANTZ, B. Machine Learning with R: Expert techniques for predictive modeling. 3. ed. Birmingham: Packt Publishing, 2019 (Base insurance.csv).",
         "MACKINNON, J. G.; WHITE, H. Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties. Journal of Econometrics, v. 29, n. 3, p. 305–325, 1985.",
         "MONTGOMERY, D. C.; PECK, E. A.; VINING, G. G. Introduction to Linear Regression Analysis. 6. ed. Hoboken: Wiley, 2021.",
         "SHAPIRO, S. S.; WILK, M. B. An analysis of variance test for normality (complete samples). Biometrika, v. 52, n. 3/4, p. 591–611, 1965.",

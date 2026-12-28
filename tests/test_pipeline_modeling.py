@@ -166,11 +166,16 @@ def test_train_only_ols_models_m1_m2_m3_export_classic_hc3_inference_and_cv_sele
 
     # Seleção do M3 via CV 5-fold no treino justifica M3 sobre M2 completo, M2 podado e M2 podado + interação
     sel = models_json["m3_selection_cv"]
-    assert sel["selected_candidate"] == "M3_final"
+    assert sel["selected_candidate"] == "M3_alternativo"
     candidate_ids = [c["id"] for c in sel["candidates"]]
-    assert candidate_ids == ["M2_full", "M2_pruned", "M2_pruned_interaction", "M3_final"]
+    assert candidate_ids == ["M2_full", "M2_pruned", "M2_pruned_interaction", "M3_alternativo"]
     rmses = {c["id"]: c["cv_rmse_mean"] for c in sel["candidates"]}
-    assert rmses["M3_final"] < rmses["M2_pruned_interaction"] < rmses["M2_pruned"] < rmses["M2_full"]
+    assert rmses["M3_alternativo"] < rmses["M2_pruned_interaction"] < rmses["M2_pruned"] < rmses["M2_full"]
+
+    import json as _json
+    models_text = _json.dumps(models_json, ensure_ascii=False).lower()
+    for forbidden in ("sinistro", "modelo final", "m3_final", "m3 final", "data leakage"):
+        assert forbidden not in models_text, f"Termo proibido do GLOSSARY.md encontrado em models_json: {forbidden!r}"
 
 
 def test_full_six_diagnostics_on_train_export_all_rubric_fields_and_expected_findings():
@@ -286,6 +291,11 @@ def test_full_six_diagnostics_on_train_export_all_rubric_fields_and_expected_fin
 
     # Tabela resumo cobre M1, M2, M3
     assert [row["model"] for row in diagnostics_json["summary_table"]] == ["M1", "M2", "M3"]
+
+    import json as _json
+    diag_text = _json.dumps(diagnostics_json, ensure_ascii=False).lower()
+    for forbidden in ("sinistro", "modelo final", "m3_final", "m3 final", "data leakage"):
+        assert forbidden not in diag_text, f"Termo proibido do GLOSSARY.md encontrado em diagnostics_json: {forbidden!r}"
 
 
 def test_single_test_set_evaluation_compares_m1_m2_m3_in_usd_with_comparison_table():

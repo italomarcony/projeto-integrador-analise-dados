@@ -19,6 +19,7 @@ def test_base_tratada_audits_raw_data_removes_exact_duplicate_and_preserves_extr
     assert dataset_meta["n_clean"] == 1337
     assert dataset_meta["target_column"] == "charges"
     assert dataset_meta["target_unit"] == "USD"
+    assert "Lantz, B. (2019)" in dataset_meta["reference"]
     assert "raw.githubusercontent.com/stedy/Machine-Learning-with-R-datasets" in dataset_meta["source_url"]
     assert len(dataset_meta["raw_sha256"]) == 64
 
@@ -77,6 +78,9 @@ def test_descriptive_statistics_cover_all_required_metrics_and_match_ground_trut
         "mean",
         "median",
         "mode",
+        "mode_count",
+        "is_amodal",
+        "mode_label",
         "variance",
         "std",
         "min",
@@ -100,20 +104,33 @@ def test_descriptive_statistics_cover_all_required_metrics_and_match_ground_trut
     # Valores independentes de referência (stdlib statistics sobre os 1.337 Beneficiários)
     assert quant["age"]["mean"] == pytest.approx(39.2221, abs=1e-3)
     assert quant["age"]["median"] == pytest.approx(39.0, abs=1e-6)
+    assert quant["age"]["mode"] == 18.0
+    assert quant["age"]["is_amodal"] is False
+    assert quant["age"]["mode_count"] > 1
     assert quant["age"]["std"] == pytest.approx(14.0443, abs=1e-3)
     assert quant["age"]["min"] == 18.0
     assert quant["age"]["max"] == 64.0
 
     assert quant["bmi"]["mean"] == pytest.approx(30.6635, abs=1e-3)
     assert quant["bmi"]["median"] == pytest.approx(30.4, abs=1e-6)
+    assert quant["bmi"]["mode"] == pytest.approx(32.3, abs=1e-6)
+    assert quant["bmi"]["is_amodal"] is False
+    assert quant["bmi"]["mode_count"] > 1
     assert quant["bmi"]["std"] == pytest.approx(6.1005, abs=1e-3)
 
     assert quant["children"]["mean"] == pytest.approx(1.0957, abs=1e-3)
     assert quant["children"]["median"] == pytest.approx(1.0, abs=1e-6)
     assert quant["children"]["mode"] == 0.0
+    assert quant["children"]["is_amodal"] is False
+    assert quant["children"]["mode_count"] > 1
 
     assert quant["charges"]["mean"] == pytest.approx(13279.1215, abs=1e-2)
     assert quant["charges"]["median"] == pytest.approx(9386.1613, abs=1e-2)
+    # charges tem 1.337 valores únicos (frequência máxima = 1) -> distribuição amodal
+    assert quant["charges"]["mode"] is None
+    assert quant["charges"]["mode_count"] == 1
+    assert quant["charges"]["is_amodal"] is True
+    assert quant["charges"]["mode_label"] == "Amodal"
     assert quant["charges"]["std"] == pytest.approx(12110.3597, abs=1e-2)
     assert quant["charges"]["min"] == pytest.approx(1121.8739, abs=1e-4)
     assert quant["charges"]["max"] == pytest.approx(63770.42801, abs=1e-4)
