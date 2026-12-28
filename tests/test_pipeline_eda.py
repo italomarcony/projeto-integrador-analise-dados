@@ -283,12 +283,20 @@ def test_pipeline_cli_exports_deterministic_json_and_base_tratada_csv(tmp_path):
     results_1 = json.loads((out_dir_1 / "results.json").read_text(encoding="utf-8"))
     results_2 = json.loads((out_dir_2 / "results.json").read_text(encoding="utf-8"))
 
-    # Contrato JSON de topo pronto para extensão no Ticket #3
-    assert list(results_1.keys()) == ["dataset", "audit", "descriptive", "correlations", "figures"]
+    # Contrato JSON de topo completo (EDA + Modelagem + Diagnósticos + Teste + Figuras)
+    for required_key in ("dataset", "audit", "descriptive", "correlations", "figures"):
+        assert required_key in results_1
     assert results_1["dataset"]["n_raw"] == 1338
     assert results_1["dataset"]["n_clean"] == 1337
     assert results_1["audit"]["clean_summary"]["n_beneficiaries"] == 1337
-    assert len(results_1["figures"]) == 5
+    eda_fig_keys = {
+        "eda_distribuicoes_numericas",
+        "eda_frequencias_categoricas",
+        "eda_boxplots_custo_categorias",
+        "eda_dispersao_custo_tabagismo",
+        "eda_mapa_correlacao",
+    }
+    assert eda_fig_keys.issubset(results_1["figures"].keys())
 
     # Determinismo estrito nas seções numéricas/estatísticas entre execuções independentes
     for section in ("dataset", "audit", "descriptive", "correlations"):
