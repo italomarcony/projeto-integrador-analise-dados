@@ -1,0 +1,840 @@
+{
+  "dataset": {
+    "name": "Medical Cost Personal Dataset",
+    "source_url": "https://raw.githubusercontent.com/stedy/Machine-Learning-with-R-datasets/master/insurance.csv",
+    "reference": "Lantz, B. (2013). Machine Learning with R. Packt Publishing.",
+    "raw_path": "data/raw/insurance.csv",
+    "raw_sha256": "505c1cbc2e63d0363bac59501563df2530aadf4cdb9cfee226f4ef32f5468281",
+    "target_column": "charges",
+    "target_unit": "USD",
+    "numeric_features": [
+      "age",
+      "bmi",
+      "children"
+    ],
+    "categorical_features": [
+      "sex",
+      "smoker",
+      "region"
+    ],
+    "n_raw": 1338,
+    "n_clean": 1337
+  },
+  "audit": {
+    "dtypes": {
+      "age": "int64",
+      "sex": "object",
+      "bmi": "float64",
+      "children": "int64",
+      "smoker": "object",
+      "region": "object",
+      "charges": "float64"
+    },
+    "missing_values": {
+      "age": 0,
+      "sex": 0,
+      "bmi": 0,
+      "children": 0,
+      "smoker": 0,
+      "region": 0,
+      "charges": 0
+    },
+    "total_missing": 0,
+    "exact_duplicates_count": 1,
+    "duplicate_records": [
+      {
+        "raw_row_index": 581,
+        "age": 19,
+        "sex": "male",
+        "bmi": 30.59,
+        "children": 0,
+        "smoker": "no",
+        "region": "northwest",
+        "charges": 1639.5631
+      }
+    ],
+    "consistency_checks": {
+      "age_valid_adult_range": true,
+      "bmi_positive_plausible": true,
+      "children_non_negative": true,
+      "charges_positive": true,
+      "valid_categories": {
+        "sex": true,
+        "smoker": true,
+        "region": true
+      },
+      "inconsistent_records_count": 0
+    },
+    "extremes_iqr": {
+      "age": {
+        "q1": 27.0,
+        "q3": 51.0,
+        "iqr": 24.0,
+        "lower_fence": -9.0,
+        "upper_fence": 87.0,
+        "below_lower_count": 0,
+        "above_upper_count": 0,
+        "count": 0,
+        "percentage": 0.0,
+        "min_observed": 18.0,
+        "max_observed": 64.0
+      },
+      "bmi": {
+        "q1": 26.29,
+        "q3": 34.7,
+        "iqr": 8.41,
+        "lower_fence": 13.675,
+        "upper_fence": 47.315,
+        "below_lower_count": 0,
+        "above_upper_count": 9,
+        "count": 9,
+        "percentage": 0.6731,
+        "min_observed": 15.96,
+        "max_observed": 53.13
+      },
+      "children": {
+        "q1": 0.0,
+        "q3": 2.0,
+        "iqr": 2.0,
+        "lower_fence": -3.0,
+        "upper_fence": 5.0,
+        "below_lower_count": 0,
+        "above_upper_count": 0,
+        "count": 0,
+        "percentage": 0.0,
+        "min_observed": 0.0,
+        "max_observed": 5.0
+      },
+      "charges": {
+        "q1": 4746.344,
+        "q3": 16657.71745,
+        "iqr": 11911.37345,
+        "lower_fence": -13120.716175,
+        "upper_fence": 34524.777625,
+        "below_lower_count": 0,
+        "above_upper_count": 139,
+        "count": 139,
+        "percentage": 10.3964,
+        "min_observed": 1121.8739,
+        "max_observed": 63770.42801
+      }
+    },
+    "transformations": [
+      {
+        "step": "validate_schema_and_types",
+        "description": "Validação das 7 colunas obrigatórias, conversão determinística de tipos (int64 para age/children, float64 para bmi/charges e string limpa para categóricas).",
+        "rows_before": 1338,
+        "rows_after": 1338,
+        "rows_removed": 0
+      },
+      {
+        "step": "remove_exact_duplicates",
+        "description": "Remoção da duplicata exata identificada na Base Bruta (mantendo a primeira ocorrência), reduzindo de 1.338 registros brutos para 1.337 Beneficiários únicos.",
+        "rows_before": 1338,
+        "rows_after": 1337,
+        "rows_removed": 1
+      },
+      {
+        "step": "preserve_legitimate_extremes",
+        "description": "Preservação integral dos valores extremos identificados pela regra de Tukey (1,5×IQR) em charges e bmi, por representarem custos médicos reais e plausíveis (sobretudo Beneficiários fumantes com IMC elevado) e não erros de registro.",
+        "rows_before": 1337,
+        "rows_after": 1337,
+        "rows_removed": 0
+      },
+      {
+        "step": "reset_index_deterministic",
+        "description": "Reinicialização sequencial do índice (0..1336) na Base Tratada sem aplicação de transformações dependentes de estatísticas amostrais, evitando Vazamento de Dados.",
+        "rows_before": 1337,
+        "rows_after": 1337,
+        "rows_removed": 0
+      }
+    ],
+    "clean_summary": {
+      "n_beneficiaries": 1337,
+      "total_missing": 0,
+      "exact_duplicates_count": 0
+    }
+  },
+  "descriptive": {
+    "quantitative": {
+      "age": {
+        "n": 1337,
+        "mean": 39.222139,
+        "median": 39.0,
+        "mode": 18.0,
+        "mode_count": 69,
+        "variance": 197.243282,
+        "std": 14.044333,
+        "min": 18.0,
+        "max": 64.0,
+        "range": 46.0,
+        "q1": 27.0,
+        "q2": 39.0,
+        "q3": 51.0,
+        "iqr": 24.0,
+        "skewness": 0.054781,
+        "kurtosis": -1.244406
+      },
+      "bmi": {
+        "n": 1337,
+        "mean": 30.663452,
+        "median": 30.4,
+        "mode": 32.3,
+        "mode_count": 13,
+        "variance": 37.215715,
+        "std": 6.100468,
+        "min": 15.96,
+        "max": 53.13,
+        "range": 37.17,
+        "q1": 26.29,
+        "q2": 30.4,
+        "q3": 34.7,
+        "iqr": 8.41,
+        "skewness": 0.283914,
+        "kurtosis": -0.052947
+      },
+      "children": {
+        "n": 1337,
+        "mean": 1.095737,
+        "median": 1.0,
+        "mode": 0.0,
+        "mode_count": 573,
+        "variance": 1.453402,
+        "std": 1.205571,
+        "min": 0.0,
+        "max": 5.0,
+        "range": 5.0,
+        "q1": 0.0,
+        "q2": 1.0,
+        "q3": 2.0,
+        "iqr": 2.0,
+        "skewness": 0.937421,
+        "kurtosis": 0.200954
+      },
+      "charges": {
+        "n": 1337,
+        "mean": 13279.121487,
+        "median": 9386.1613,
+        "mode": 1121.8739,
+        "mode_count": 1,
+        "variance": 146660811.006009,
+        "std": 12110.359656,
+        "min": 1121.8739,
+        "max": 63770.42801,
+        "range": 62648.55411,
+        "q1": 4746.344,
+        "q2": 9386.1613,
+        "q3": 16657.71745,
+        "iqr": 11911.37345,
+        "skewness": 1.515391,
+        "kurtosis": 1.604221
+      }
+    },
+    "categorical": {
+      "sex": {
+        "categories": {
+          "female": {
+            "count": 662,
+            "proportion": 0.495138,
+            "percentage": 49.5138
+          },
+          "male": {
+            "count": 675,
+            "proportion": 0.504862,
+            "percentage": 50.4862
+          }
+        },
+        "mode": "male",
+        "n_categories": 2
+      },
+      "smoker": {
+        "categories": {
+          "no": {
+            "count": 1063,
+            "proportion": 0.795064,
+            "percentage": 79.5064
+          },
+          "yes": {
+            "count": 274,
+            "proportion": 0.204936,
+            "percentage": 20.4936
+          }
+        },
+        "mode": "no",
+        "n_categories": 2
+      },
+      "region": {
+        "categories": {
+          "northeast": {
+            "count": 324,
+            "proportion": 0.242334,
+            "percentage": 24.2334
+          },
+          "northwest": {
+            "count": 324,
+            "proportion": 0.242334,
+            "percentage": 24.2334
+          },
+          "southeast": {
+            "count": 364,
+            "proportion": 0.272251,
+            "percentage": 27.2251
+          },
+          "southwest": {
+            "count": 325,
+            "proportion": 0.243082,
+            "percentage": 24.3082
+          }
+        },
+        "mode": "southeast",
+        "n_categories": 4
+      }
+    },
+    "charges_by_category": {
+      "sex": {
+        "female": {
+          "n": 662,
+          "mean": 12569.578844,
+          "median": 9412.9625,
+          "std": 11128.703801,
+          "min": 1607.5101,
+          "max": 63770.42801,
+          "q1": 4885.1587,
+          "q3": 14454.691825,
+          "iqr": 9569.533125
+        },
+        "male": {
+          "n": 675,
+          "mean": 13974.998864,
+          "median": 9377.9047,
+          "std": 12971.958663,
+          "min": 1121.8739,
+          "max": 62592.87309,
+          "q1": 4654.022675,
+          "q3": 19006.6855,
+          "iqr": 14352.662825
+        }
+      },
+      "smoker": {
+        "no": {
+          "n": 1063,
+          "mean": 8440.660307,
+          "median": 7345.7266,
+          "std": 5992.9738,
+          "min": 1121.8739,
+          "max": 36910.60803,
+          "q1": 3988.8835,
+          "q3": 11363.0191,
+          "iqr": 7374.1356
+        },
+        "yes": {
+          "n": 274,
+          "mean": 32050.231832,
+          "median": 34456.34845,
+          "std": 11541.547176,
+          "min": 12829.4551,
+          "max": 63770.42801,
+          "q1": 20826.244213,
+          "q3": 41019.207275,
+          "iqr": 20192.963062
+        }
+      },
+      "region": {
+        "northeast": {
+          "n": 324,
+          "mean": 13406.384516,
+          "median": 10057.652025,
+          "std": 11255.803066,
+          "min": 1694.7964,
+          "max": 58571.07448,
+          "q1": 5194.322288,
+          "q3": 16687.3641,
+          "iqr": 11493.041812
+        },
+        "northwest": {
+          "n": 324,
+          "mean": 12450.840844,
+          "median": 8976.97725,
+          "std": 11073.125699,
+          "min": 1621.3402,
+          "max": 60021.39897,
+          "q1": 4733.635288,
+          "q3": 14788.747863,
+          "iqr": 10055.112575
+        },
+        "southeast": {
+          "n": 364,
+          "mean": 14735.411438,
+          "median": 9294.13195,
+          "std": 13971.098589,
+          "min": 1121.8739,
+          "max": 63770.42801,
+          "q1": 4440.8862,
+          "q3": 19526.2869,
+          "iqr": 15085.4007
+        },
+        "southwest": {
+          "n": 325,
+          "mean": 12346.937377,
+          "median": 8798.593,
+          "std": 11557.179101,
+          "min": 1241.565,
+          "max": 52590.82939,
+          "q1": 4751.07,
+          "q3": 13462.52,
+          "iqr": 8711.45
+        }
+      },
+      "children": {
+        "0": {
+          "n": 573,
+          "mean": 12384.695344,
+          "median": 9863.4718,
+          "std": 12025.424152,
+          "min": 1121.8739,
+          "max": 63770.42801,
+          "q1": 2741.948,
+          "q3": 14449.8544,
+          "iqr": 11707.9064
+        },
+        "1": {
+          "n": 324,
+          "mean": 12731.171832,
+          "median": 8483.87015,
+          "std": 11823.631451,
+          "min": 1711.0268,
+          "max": 58571.07448,
+          "q1": 4791.643175,
+          "q3": 15632.05205,
+          "iqr": 10840.408875
+        },
+        "2": {
+          "n": 240,
+          "mean": 15073.563734,
+          "median": 9264.97915,
+          "std": 12891.368347,
+          "min": 2304.0022,
+          "max": 49577.6624,
+          "q1": 6284.939438,
+          "q3": 20379.276748,
+          "iqr": 14094.33731
+        },
+        "3": {
+          "n": 157,
+          "mean": 15355.318367,
+          "median": 10600.5483,
+          "std": 12330.869484,
+          "min": 3443.064,
+          "max": 60021.39897,
+          "q1": 6652.5288,
+          "q3": 19199.944,
+          "iqr": 12547.4152
+        },
+        "4": {
+          "n": 25,
+          "mean": 13850.656311,
+          "median": 11033.6617,
+          "std": 9139.223321,
+          "min": 4504.6624,
+          "max": 40182.246,
+          "q1": 7512.267,
+          "q3": 17128.42608,
+          "iqr": 9616.15908
+        },
+        "5": {
+          "n": 18,
+          "mean": 8786.035247,
+          "median": 8589.56505,
+          "std": 3808.435525,
+          "min": 4687.797,
+          "max": 19023.26,
+          "q1": 5874.9739,
+          "q3": 10019.943975,
+          "iqr": 4144.970075
+        }
+      }
+    }
+  },
+  "correlations": {
+    "variables": [
+      "age",
+      "bmi",
+      "children",
+      "smoker_yes",
+      "sex_male",
+      "charges"
+    ],
+    "quantitative_variables": [
+      "age",
+      "bmi",
+      "children",
+      "charges"
+    ],
+    "pearson": {
+      "matrix": {
+        "age": {
+          "age": 1.0,
+          "bmi": 0.109344,
+          "children": 0.041536,
+          "smoker_yes": -0.025587,
+          "sex_male": -0.019814,
+          "charges": 0.298308
+        },
+        "bmi": {
+          "age": 0.109344,
+          "bmi": 1.0,
+          "children": 0.012755,
+          "smoker_yes": 0.003746,
+          "sex_male": 0.046397,
+          "charges": 0.198401
+        },
+        "children": {
+          "age": 0.041536,
+          "bmi": 0.012755,
+          "children": 1.0,
+          "smoker_yes": 0.007331,
+          "sex_male": 0.017848,
+          "charges": 0.067389
+        },
+        "smoker_yes": {
+          "age": -0.025587,
+          "bmi": 0.003746,
+          "children": 0.007331,
+          "smoker_yes": 1.0,
+          "sex_male": 0.076596,
+          "charges": 0.787234
+        },
+        "sex_male": {
+          "age": -0.019814,
+          "bmi": 0.046397,
+          "children": 0.017848,
+          "smoker_yes": 0.076596,
+          "sex_male": 1.0,
+          "charges": 0.058044
+        },
+        "charges": {
+          "age": 0.298308,
+          "bmi": 0.198401,
+          "children": 0.067389,
+          "smoker_yes": 0.787234,
+          "sex_male": 0.058044,
+          "charges": 1.0
+        }
+      },
+      "with_charges": {
+        "age": {
+          "r": 0.298308,
+          "p_value": 6.975748762691733e-29
+        },
+        "bmi": {
+          "r": 0.198401,
+          "p_value": 2.4680404264513685e-13
+        },
+        "children": {
+          "r": 0.067389,
+          "p_value": 0.013717026292986805
+        },
+        "smoker_yes": {
+          "r": 0.787234,
+          "p_value": 1.4067220949386057e-282
+        },
+        "sex_male": {
+          "r": 0.058044,
+          "p_value": 0.03382079199512013
+        }
+      }
+    },
+    "spearman": {
+      "matrix": {
+        "age": {
+          "age": 1.0,
+          "bmi": 0.107897,
+          "children": 0.055813,
+          "smoker_yes": -0.025798,
+          "sex_male": -0.019748,
+          "charges": 0.533523
+        },
+        "bmi": {
+          "age": 0.107897,
+          "bmi": 1.0,
+          "children": 0.015643,
+          "smoker_yes": 0.002216,
+          "sex_male": 0.044777,
+          "charges": 0.119585
+        },
+        "children": {
+          "age": 0.055813,
+          "bmi": 0.015643,
+          "children": 1.0,
+          "smoker_yes": 0.016199,
+          "sex_male": 0.016372,
+          "charges": 0.1322
+        },
+        "smoker_yes": {
+          "age": -0.025798,
+          "bmi": 0.002216,
+          "children": 0.016199,
+          "smoker_yes": 1.0,
+          "sex_male": 0.076596,
+          "charges": 0.663611
+        },
+        "sex_male": {
+          "age": -0.019748,
+          "bmi": 0.044777,
+          "children": 0.016372,
+          "smoker_yes": 0.076596,
+          "sex_male": 1.0,
+          "charges": 0.010748
+        },
+        "charges": {
+          "age": 0.533523,
+          "bmi": 0.119585,
+          "children": 0.1322,
+          "smoker_yes": 0.663611,
+          "sex_male": 0.010748,
+          "charges": 1.0
+        }
+      },
+      "with_charges": {
+        "age": {
+          "rho": 0.533523,
+          "p_value": 3.187755650322312e-99
+        },
+        "bmi": {
+          "rho": 0.119585,
+          "p_value": 1.163717920318154e-05
+        },
+        "children": {
+          "rho": 0.1322,
+          "p_value": 1.2303764274728693e-06
+        },
+        "smoker_yes": {
+          "rho": 0.663611,
+          "p_value": 1.721413120569167e-170
+        },
+        "sex_male": {
+          "rho": 0.010748,
+          "p_value": 0.6945816298552255
+        }
+      }
+    },
+    "categorical_associations_with_charges": {
+      "smoker": {
+        "mean_yes_usd": 32050.231832,
+        "mean_no_usd": 8440.660307,
+        "mean_diff_usd": 23609.571525,
+        "ratio_yes_to_no": 3.797124,
+        "welch_t": 32.74231,
+        "welch_p_value": 6.261720774727467e-103,
+        "mann_whitney_u": 283859.0,
+        "mann_whitney_p_value": 5.74701188239214e-130,
+        "eta_squared": 0.619738
+      },
+      "sex": {
+        "mean_male_usd": 13974.998864,
+        "mean_female_usd": 12569.578844,
+        "mean_diff_usd": 1405.42002,
+        "welch_t": 2.127537,
+        "welch_p_value": 0.033561547636765825,
+        "mann_whitney_u": 226198.0,
+        "mann_whitney_p_value": 0.6944793894954917,
+        "eta_squared": 0.003369
+      },
+      "region": {
+        "anova_f": 2.92614,
+        "anova_p_value": 0.03276288025447231,
+        "kruskal_h": 4.622507,
+        "kruskal_p_value": 0.20161983372303882,
+        "eta_squared": 0.006542
+      }
+    },
+    "eda_questions": {
+      "strongest_associations": {
+        "top_predictor": "smoker",
+        "ranking_by_abs_pearson": [
+          {
+            "variable": "smoker_yes",
+            "pearson_r": 0.787234,
+            "abs_pearson_r": 0.787234,
+            "spearman_rho": 0.663611,
+            "pearson_p_value": 1.4067220949386057e-282
+          },
+          {
+            "variable": "age",
+            "pearson_r": 0.298308,
+            "abs_pearson_r": 0.298308,
+            "spearman_rho": 0.533523,
+            "pearson_p_value": 6.975748762691733e-29
+          },
+          {
+            "variable": "bmi",
+            "pearson_r": 0.198401,
+            "abs_pearson_r": 0.198401,
+            "spearman_rho": 0.119585,
+            "pearson_p_value": 2.4680404264513685e-13
+          },
+          {
+            "variable": "children",
+            "pearson_r": 0.067389,
+            "abs_pearson_r": 0.067389,
+            "spearman_rho": 0.1322,
+            "pearson_p_value": 0.013717026292986805
+          },
+          {
+            "variable": "sex_male",
+            "pearson_r": 0.058044,
+            "abs_pearson_r": 0.058044,
+            "spearman_rho": 0.010748,
+            "pearson_p_value": 0.03382079199512013
+          }
+        ],
+        "summary": "O tabagismo (smoker) apresenta de longe a maior associação com o Custo Médico Individual (r = 0.7872, η² = 0.6197), seguido por idade (age: r = 0.2983, ρ = 0.5335) e IMC (bmi: r = 0.1984). Dependentes (children), sexo e região exibem associações marginais muito fracas."
+      },
+      "linear_relationships": {
+        "age_charges_overall": {
+          "pearson_r": 0.298308,
+          "spearman_rho": 0.533523
+        },
+        "bmi_charges_overall": {
+          "pearson_r": 0.198401,
+          "spearman_rho": 0.119585
+        },
+        "age_charges_by_smoker": {
+          "no": {
+            "n": 1063,
+            "pearson_r": 0.6274,
+            "pearson_p_value": 2.151624322707352e-117,
+            "spearman_rho": 0.820275,
+            "spearman_p_value": 1.1136032001810144e-259
+          },
+          "yes": {
+            "n": 274,
+            "pearson_r": 0.368224,
+            "pearson_p_value": 3.1805852265486824e-10,
+            "spearman_rho": 0.451876,
+            "spearman_p_value": 3.4137318853494114e-15
+          }
+        },
+        "bmi_charges_by_smoker": {
+          "no": {
+            "n": 1063,
+            "pearson_r": 0.084077,
+            "pearson_p_value": 0.006091103478055469,
+            "spearman_rho": 0.105373,
+            "spearman_p_value": 0.0005793784869988558
+          },
+          "yes": {
+            "n": 274,
+            "pearson_r": 0.806481,
+            "pearson_p_value": 5.0196686317951564e-64,
+            "spearman_rho": 0.834228,
+            "spearman_p_value": 2.789393249174691e-72
+          }
+        },
+        "summary": "A idade mostra relação positiva aproximadamente linear (com leve curvatura) dentro de faixas de custo distintas. Já o IMC revela forte não linearidade/interação com o tabagismo: a correlação de Pearson entre bmi e charges é r = 0.8065 entre fumantes contra r = 0.0841 entre não fumantes, motivando a investigação de interação bmi × smoker."
+      },
+      "potential_outliers": {
+        "charges_iqr_count": 139,
+        "charges_iqr_percentage": 10.3964,
+        "charges_upper_fence_usd": 34524.777625,
+        "smoker_percentage_among_charges_outliers": 97.8417,
+        "bmi_iqr_count": 9,
+        "bmi_iqr_percentage": 0.6731,
+        "bmi_upper_fence": 47.315,
+        "extremes_preserved": true,
+        "summary": "Pela regra de Tukey (1,5×IQR), foram identificados 139 Beneficiários acima da cerca superior de charges (USD 34,524.78, sendo 97.8% fumantes) e 9 registros extremos em bmi. Todos representam casos clínicos/atuariais legítimos e foram preservados na Base Tratada."
+      },
+      "multicollinearity_indicators": {
+        "max_abs_pearson_between_predictors": 0.109344,
+        "strongest_predictor_pair": {
+          "var_1": "age",
+          "var_2": "bmi",
+          "pearson_r": 0.109344,
+          "abs_pearson_r": 0.109344,
+          "spearman_rho": 0.107897
+        },
+        "severe_pairwise_collinearity_detected": false,
+        "predictor_pairs_sorted": [
+          {
+            "var_1": "age",
+            "var_2": "bmi",
+            "pearson_r": 0.109344,
+            "abs_pearson_r": 0.109344,
+            "spearman_rho": 0.107897
+          },
+          {
+            "var_1": "smoker_yes",
+            "var_2": "sex_male",
+            "pearson_r": 0.076596,
+            "abs_pearson_r": 0.076596,
+            "spearman_rho": 0.076596
+          },
+          {
+            "var_1": "bmi",
+            "var_2": "sex_male",
+            "pearson_r": 0.046397,
+            "abs_pearson_r": 0.046397,
+            "spearman_rho": 0.044777
+          },
+          {
+            "var_1": "age",
+            "var_2": "children",
+            "pearson_r": 0.041536,
+            "abs_pearson_r": 0.041536,
+            "spearman_rho": 0.055813
+          },
+          {
+            "var_1": "age",
+            "var_2": "smoker_yes",
+            "pearson_r": -0.025587,
+            "abs_pearson_r": 0.025587,
+            "spearman_rho": -0.025798
+          },
+          {
+            "var_1": "age",
+            "var_2": "sex_male",
+            "pearson_r": -0.019814,
+            "abs_pearson_r": 0.019814,
+            "spearman_rho": -0.019748
+          },
+          {
+            "var_1": "children",
+            "var_2": "sex_male",
+            "pearson_r": 0.017848,
+            "abs_pearson_r": 0.017848,
+            "spearman_rho": 0.016372
+          },
+          {
+            "var_1": "bmi",
+            "var_2": "children",
+            "pearson_r": 0.012755,
+            "abs_pearson_r": 0.012755,
+            "spearman_rho": 0.015643
+          },
+          {
+            "var_1": "children",
+            "var_2": "smoker_yes",
+            "pearson_r": 0.007331,
+            "abs_pearson_r": 0.007331,
+            "spearman_rho": 0.016199
+          },
+          {
+            "var_1": "bmi",
+            "var_2": "smoker_yes",
+            "pearson_r": 0.003746,
+            "abs_pearson_r": 0.003746,
+            "spearman_rho": 0.002216
+          }
+        ],
+        "summary": "As correlações pareadas entre as variáveis explicativas originais são muito baixas (máximo |r| = 0.1093 entre age e bmi), não indicando multicolinearidade severa na especificação aditiva (a ser confirmada via VIF na modelagem)."
+      }
+    }
+  },
+  "figures": {
+    "eda_distribuicoes_numericas": "artifacts/figures/eda_distribuicoes_numericas.png",
+    "eda_frequencias_categoricas": "artifacts/figures/eda_frequencias_categoricas.png",
+    "eda_boxplots_custo_categorias": "artifacts/figures/eda_boxplots_custo_categorias.png",
+    "eda_dispersao_custo_tabagismo": "artifacts/figures/eda_dispersao_custo_tabagismo.png",
+    "eda_mapa_correlacao": "artifacts/figures/eda_mapa_correlacao.png"
+  }
+}
