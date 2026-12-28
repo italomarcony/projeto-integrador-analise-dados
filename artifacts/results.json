@@ -1,0 +1,2290 @@
+{
+  "dataset": {
+    "name": "Medical Cost Personal Dataset",
+    "source_url": "https://raw.githubusercontent.com/stedy/Machine-Learning-with-R-datasets/master/insurance.csv",
+    "reference": "Lantz, B. (2019). Machine Learning with R: Expert Techniques for Predictive Modeling (3rd ed.). Packt Publishing.",
+    "raw_path": "data/raw/insurance.csv",
+    "raw_sha256": "505c1cbc2e63d0363bac59501563df2530aadf4cdb9cfee226f4ef32f5468281",
+    "target_column": "charges",
+    "target_unit": "USD",
+    "numeric_features": [
+      "age",
+      "bmi",
+      "children"
+    ],
+    "categorical_features": [
+      "sex",
+      "smoker",
+      "region"
+    ],
+    "n_raw": 1338,
+    "n_clean": 1337
+  },
+  "audit": {
+    "dtypes": {
+      "age": "int64",
+      "sex": "object",
+      "bmi": "float64",
+      "children": "int64",
+      "smoker": "object",
+      "region": "object",
+      "charges": "float64"
+    },
+    "missing_values": {
+      "age": 0,
+      "sex": 0,
+      "bmi": 0,
+      "children": 0,
+      "smoker": 0,
+      "region": 0,
+      "charges": 0
+    },
+    "total_missing": 0,
+    "exact_duplicates_count": 1,
+    "duplicate_records": [
+      {
+        "raw_row_index": 581,
+        "age": 19,
+        "sex": "male",
+        "bmi": 30.59,
+        "children": 0,
+        "smoker": "no",
+        "region": "northwest",
+        "charges": 1639.5631
+      }
+    ],
+    "consistency_checks": {
+      "age_valid_adult_range": true,
+      "bmi_positive_plausible": true,
+      "children_non_negative": true,
+      "charges_positive": true,
+      "valid_categories": {
+        "sex": true,
+        "smoker": true,
+        "region": true
+      },
+      "inconsistent_records_count": 0
+    },
+    "extremes_iqr": {
+      "age": {
+        "q1": 27.0,
+        "q3": 51.0,
+        "iqr": 24.0,
+        "lower_fence": -9.0,
+        "upper_fence": 87.0,
+        "below_lower_count": 0,
+        "above_upper_count": 0,
+        "count": 0,
+        "percentage": 0.0,
+        "min_observed": 18.0,
+        "max_observed": 64.0
+      },
+      "bmi": {
+        "q1": 26.29,
+        "q3": 34.7,
+        "iqr": 8.41,
+        "lower_fence": 13.675,
+        "upper_fence": 47.315,
+        "below_lower_count": 0,
+        "above_upper_count": 9,
+        "count": 9,
+        "percentage": 0.6731,
+        "min_observed": 15.96,
+        "max_observed": 53.13
+      },
+      "children": {
+        "q1": 0.0,
+        "q3": 2.0,
+        "iqr": 2.0,
+        "lower_fence": -3.0,
+        "upper_fence": 5.0,
+        "below_lower_count": 0,
+        "above_upper_count": 0,
+        "count": 0,
+        "percentage": 0.0,
+        "min_observed": 0.0,
+        "max_observed": 5.0
+      },
+      "charges": {
+        "q1": 4746.344,
+        "q3": 16657.71745,
+        "iqr": 11911.37345,
+        "lower_fence": -13120.716175,
+        "upper_fence": 34524.777625,
+        "below_lower_count": 0,
+        "above_upper_count": 139,
+        "count": 139,
+        "percentage": 10.3964,
+        "min_observed": 1121.8739,
+        "max_observed": 63770.42801
+      }
+    },
+    "transformations": [
+      {
+        "step": "validate_schema_and_types",
+        "description": "Validação das 7 colunas obrigatórias, conversão determinística de tipos (int64 para age/children, float64 para bmi/charges e string limpa para categóricas).",
+        "rows_before": 1338,
+        "rows_after": 1338,
+        "rows_removed": 0
+      },
+      {
+        "step": "remove_exact_duplicates",
+        "description": "Remoção da duplicata exata identificada na Base Bruta (mantendo a primeira ocorrência), reduzindo de 1.338 registros brutos para 1.337 Beneficiários únicos.",
+        "rows_before": 1338,
+        "rows_after": 1337,
+        "rows_removed": 1
+      },
+      {
+        "step": "preserve_legitimate_extremes",
+        "description": "Preservação integral dos valores extremos identificados pela regra de Tukey (1,5×IQR) em charges e bmi, por representarem custos médicos reais e plausíveis (sobretudo Beneficiários fumantes com IMC elevado) e não erros de registro.",
+        "rows_before": 1337,
+        "rows_after": 1337,
+        "rows_removed": 0
+      },
+      {
+        "step": "reset_index_deterministic",
+        "description": "Reinicialização sequencial do índice (0..1336) na Base Tratada sem aplicação de transformações dependentes de estatísticas amostrais, evitando Vazamento de Dados.",
+        "rows_before": 1337,
+        "rows_after": 1337,
+        "rows_removed": 0
+      }
+    ],
+    "clean_summary": {
+      "n_beneficiaries": 1337,
+      "total_missing": 0,
+      "exact_duplicates_count": 0
+    }
+  },
+  "descriptive": {
+    "quantitative": {
+      "age": {
+        "n": 1337,
+        "mean": 39.222139,
+        "median": 39.0,
+        "mode": 18.0,
+        "mode_count": 69,
+        "is_amodal": false,
+        "mode_label": "18.0",
+        "variance": 197.243282,
+        "std": 14.044333,
+        "min": 18.0,
+        "max": 64.0,
+        "range": 46.0,
+        "q1": 27.0,
+        "q2": 39.0,
+        "q3": 51.0,
+        "iqr": 24.0,
+        "skewness": 0.054781,
+        "kurtosis": -1.244406
+      },
+      "bmi": {
+        "n": 1337,
+        "mean": 30.663452,
+        "median": 30.4,
+        "mode": 32.3,
+        "mode_count": 13,
+        "is_amodal": false,
+        "mode_label": "32.3",
+        "variance": 37.215715,
+        "std": 6.100468,
+        "min": 15.96,
+        "max": 53.13,
+        "range": 37.17,
+        "q1": 26.29,
+        "q2": 30.4,
+        "q3": 34.7,
+        "iqr": 8.41,
+        "skewness": 0.283914,
+        "kurtosis": -0.052947
+      },
+      "children": {
+        "n": 1337,
+        "mean": 1.095737,
+        "median": 1.0,
+        "mode": 0.0,
+        "mode_count": 573,
+        "is_amodal": false,
+        "mode_label": "0.0",
+        "variance": 1.453402,
+        "std": 1.205571,
+        "min": 0.0,
+        "max": 5.0,
+        "range": 5.0,
+        "q1": 0.0,
+        "q2": 1.0,
+        "q3": 2.0,
+        "iqr": 2.0,
+        "skewness": 0.937421,
+        "kurtosis": 0.200954
+      },
+      "charges": {
+        "n": 1337,
+        "mean": 13279.121487,
+        "median": 9386.1613,
+        "mode": null,
+        "mode_count": 1,
+        "is_amodal": true,
+        "mode_label": "Amodal",
+        "variance": 146660811.006009,
+        "std": 12110.359656,
+        "min": 1121.8739,
+        "max": 63770.42801,
+        "range": 62648.55411,
+        "q1": 4746.344,
+        "q2": 9386.1613,
+        "q3": 16657.71745,
+        "iqr": 11911.37345,
+        "skewness": 1.515391,
+        "kurtosis": 1.604221
+      }
+    },
+    "categorical": {
+      "sex": {
+        "categories": {
+          "female": {
+            "count": 662,
+            "proportion": 0.495138,
+            "percentage": 49.5138
+          },
+          "male": {
+            "count": 675,
+            "proportion": 0.504862,
+            "percentage": 50.4862
+          }
+        },
+        "mode": "male",
+        "n_categories": 2
+      },
+      "smoker": {
+        "categories": {
+          "no": {
+            "count": 1063,
+            "proportion": 0.795064,
+            "percentage": 79.5064
+          },
+          "yes": {
+            "count": 274,
+            "proportion": 0.204936,
+            "percentage": 20.4936
+          }
+        },
+        "mode": "no",
+        "n_categories": 2
+      },
+      "region": {
+        "categories": {
+          "northeast": {
+            "count": 324,
+            "proportion": 0.242334,
+            "percentage": 24.2334
+          },
+          "northwest": {
+            "count": 324,
+            "proportion": 0.242334,
+            "percentage": 24.2334
+          },
+          "southeast": {
+            "count": 364,
+            "proportion": 0.272251,
+            "percentage": 27.2251
+          },
+          "southwest": {
+            "count": 325,
+            "proportion": 0.243082,
+            "percentage": 24.3082
+          }
+        },
+        "mode": "southeast",
+        "n_categories": 4
+      }
+    },
+    "charges_by_category": {
+      "sex": {
+        "female": {
+          "n": 662,
+          "mean": 12569.578844,
+          "median": 9412.9625,
+          "std": 11128.703801,
+          "min": 1607.5101,
+          "max": 63770.42801,
+          "q1": 4885.1587,
+          "q3": 14454.691825,
+          "iqr": 9569.533125
+        },
+        "male": {
+          "n": 675,
+          "mean": 13974.998864,
+          "median": 9377.9047,
+          "std": 12971.958663,
+          "min": 1121.8739,
+          "max": 62592.87309,
+          "q1": 4654.022675,
+          "q3": 19006.6855,
+          "iqr": 14352.662825
+        }
+      },
+      "smoker": {
+        "no": {
+          "n": 1063,
+          "mean": 8440.660307,
+          "median": 7345.7266,
+          "std": 5992.9738,
+          "min": 1121.8739,
+          "max": 36910.60803,
+          "q1": 3988.8835,
+          "q3": 11363.0191,
+          "iqr": 7374.1356
+        },
+        "yes": {
+          "n": 274,
+          "mean": 32050.231832,
+          "median": 34456.34845,
+          "std": 11541.547176,
+          "min": 12829.4551,
+          "max": 63770.42801,
+          "q1": 20826.244213,
+          "q3": 41019.207275,
+          "iqr": 20192.963062
+        }
+      },
+      "region": {
+        "northeast": {
+          "n": 324,
+          "mean": 13406.384516,
+          "median": 10057.652025,
+          "std": 11255.803066,
+          "min": 1694.7964,
+          "max": 58571.07448,
+          "q1": 5194.322288,
+          "q3": 16687.3641,
+          "iqr": 11493.041812
+        },
+        "northwest": {
+          "n": 324,
+          "mean": 12450.840844,
+          "median": 8976.97725,
+          "std": 11073.125699,
+          "min": 1621.3402,
+          "max": 60021.39897,
+          "q1": 4733.635288,
+          "q3": 14788.747863,
+          "iqr": 10055.112575
+        },
+        "southeast": {
+          "n": 364,
+          "mean": 14735.411438,
+          "median": 9294.13195,
+          "std": 13971.098589,
+          "min": 1121.8739,
+          "max": 63770.42801,
+          "q1": 4440.8862,
+          "q3": 19526.2869,
+          "iqr": 15085.4007
+        },
+        "southwest": {
+          "n": 325,
+          "mean": 12346.937377,
+          "median": 8798.593,
+          "std": 11557.179101,
+          "min": 1241.565,
+          "max": 52590.82939,
+          "q1": 4751.07,
+          "q3": 13462.52,
+          "iqr": 8711.45
+        }
+      },
+      "children": {
+        "0": {
+          "n": 573,
+          "mean": 12384.695344,
+          "median": 9863.4718,
+          "std": 12025.424152,
+          "min": 1121.8739,
+          "max": 63770.42801,
+          "q1": 2741.948,
+          "q3": 14449.8544,
+          "iqr": 11707.9064
+        },
+        "1": {
+          "n": 324,
+          "mean": 12731.171832,
+          "median": 8483.87015,
+          "std": 11823.631451,
+          "min": 1711.0268,
+          "max": 58571.07448,
+          "q1": 4791.643175,
+          "q3": 15632.05205,
+          "iqr": 10840.408875
+        },
+        "2": {
+          "n": 240,
+          "mean": 15073.563734,
+          "median": 9264.97915,
+          "std": 12891.368347,
+          "min": 2304.0022,
+          "max": 49577.6624,
+          "q1": 6284.939438,
+          "q3": 20379.276748,
+          "iqr": 14094.33731
+        },
+        "3": {
+          "n": 157,
+          "mean": 15355.318367,
+          "median": 10600.5483,
+          "std": 12330.869484,
+          "min": 3443.064,
+          "max": 60021.39897,
+          "q1": 6652.5288,
+          "q3": 19199.944,
+          "iqr": 12547.4152
+        },
+        "4": {
+          "n": 25,
+          "mean": 13850.656311,
+          "median": 11033.6617,
+          "std": 9139.223321,
+          "min": 4504.6624,
+          "max": 40182.246,
+          "q1": 7512.267,
+          "q3": 17128.42608,
+          "iqr": 9616.15908
+        },
+        "5": {
+          "n": 18,
+          "mean": 8786.035247,
+          "median": 8589.56505,
+          "std": 3808.435525,
+          "min": 4687.797,
+          "max": 19023.26,
+          "q1": 5874.9739,
+          "q3": 10019.943975,
+          "iqr": 4144.970075
+        }
+      }
+    }
+  },
+  "correlations": {
+    "variables": [
+      "age",
+      "bmi",
+      "children",
+      "smoker_yes",
+      "sex_male",
+      "charges"
+    ],
+    "quantitative_variables": [
+      "age",
+      "bmi",
+      "children",
+      "charges"
+    ],
+    "pearson": {
+      "matrix": {
+        "age": {
+          "age": 1.0,
+          "bmi": 0.109344,
+          "children": 0.041536,
+          "smoker_yes": -0.025587,
+          "sex_male": -0.019814,
+          "charges": 0.298308
+        },
+        "bmi": {
+          "age": 0.109344,
+          "bmi": 1.0,
+          "children": 0.012755,
+          "smoker_yes": 0.003746,
+          "sex_male": 0.046397,
+          "charges": 0.198401
+        },
+        "children": {
+          "age": 0.041536,
+          "bmi": 0.012755,
+          "children": 1.0,
+          "smoker_yes": 0.007331,
+          "sex_male": 0.017848,
+          "charges": 0.067389
+        },
+        "smoker_yes": {
+          "age": -0.025587,
+          "bmi": 0.003746,
+          "children": 0.007331,
+          "smoker_yes": 1.0,
+          "sex_male": 0.076596,
+          "charges": 0.787234
+        },
+        "sex_male": {
+          "age": -0.019814,
+          "bmi": 0.046397,
+          "children": 0.017848,
+          "smoker_yes": 0.076596,
+          "sex_male": 1.0,
+          "charges": 0.058044
+        },
+        "charges": {
+          "age": 0.298308,
+          "bmi": 0.198401,
+          "children": 0.067389,
+          "smoker_yes": 0.787234,
+          "sex_male": 0.058044,
+          "charges": 1.0
+        }
+      },
+      "with_charges": {
+        "age": {
+          "r": 0.298308,
+          "p_value": 6.975748762691733e-29
+        },
+        "bmi": {
+          "r": 0.198401,
+          "p_value": 2.4680404264513685e-13
+        },
+        "children": {
+          "r": 0.067389,
+          "p_value": 0.013717026292986805
+        },
+        "smoker_yes": {
+          "r": 0.787234,
+          "p_value": 1.4067220949386057e-282
+        },
+        "sex_male": {
+          "r": 0.058044,
+          "p_value": 0.03382079199512013
+        }
+      }
+    },
+    "spearman": {
+      "matrix": {
+        "age": {
+          "age": 1.0,
+          "bmi": 0.107897,
+          "children": 0.055813,
+          "smoker_yes": -0.025798,
+          "sex_male": -0.019748,
+          "charges": 0.533523
+        },
+        "bmi": {
+          "age": 0.107897,
+          "bmi": 1.0,
+          "children": 0.015643,
+          "smoker_yes": 0.002216,
+          "sex_male": 0.044777,
+          "charges": 0.119585
+        },
+        "children": {
+          "age": 0.055813,
+          "bmi": 0.015643,
+          "children": 1.0,
+          "smoker_yes": 0.016199,
+          "sex_male": 0.016372,
+          "charges": 0.1322
+        },
+        "smoker_yes": {
+          "age": -0.025798,
+          "bmi": 0.002216,
+          "children": 0.016199,
+          "smoker_yes": 1.0,
+          "sex_male": 0.076596,
+          "charges": 0.663611
+        },
+        "sex_male": {
+          "age": -0.019748,
+          "bmi": 0.044777,
+          "children": 0.016372,
+          "smoker_yes": 0.076596,
+          "sex_male": 1.0,
+          "charges": 0.010748
+        },
+        "charges": {
+          "age": 0.533523,
+          "bmi": 0.119585,
+          "children": 0.1322,
+          "smoker_yes": 0.663611,
+          "sex_male": 0.010748,
+          "charges": 1.0
+        }
+      },
+      "with_charges": {
+        "age": {
+          "rho": 0.533523,
+          "p_value": 3.187755650322312e-99
+        },
+        "bmi": {
+          "rho": 0.119585,
+          "p_value": 1.163717920318154e-05
+        },
+        "children": {
+          "rho": 0.1322,
+          "p_value": 1.2303764274728693e-06
+        },
+        "smoker_yes": {
+          "rho": 0.663611,
+          "p_value": 1.721413120569167e-170
+        },
+        "sex_male": {
+          "rho": 0.010748,
+          "p_value": 0.6945816298552255
+        }
+      }
+    },
+    "categorical_associations_with_charges": {
+      "smoker": {
+        "mean_yes_usd": 32050.231832,
+        "mean_no_usd": 8440.660307,
+        "mean_diff_usd": 23609.571525,
+        "ratio_yes_to_no": 3.797124,
+        "welch_t": 32.74231,
+        "welch_p_value": 6.261720774727467e-103,
+        "mann_whitney_u": 283859.0,
+        "mann_whitney_p_value": 5.74701188239214e-130,
+        "eta_squared": 0.619738
+      },
+      "sex": {
+        "mean_male_usd": 13974.998864,
+        "mean_female_usd": 12569.578844,
+        "mean_diff_usd": 1405.42002,
+        "welch_t": 2.127537,
+        "welch_p_value": 0.033561547636765825,
+        "mann_whitney_u": 226198.0,
+        "mann_whitney_p_value": 0.6944793894954917,
+        "eta_squared": 0.003369
+      },
+      "region": {
+        "anova_f": 2.92614,
+        "anova_p_value": 0.03276288025447231,
+        "kruskal_h": 4.622507,
+        "kruskal_p_value": 0.20161983372303882,
+        "eta_squared": 0.006542
+      }
+    },
+    "eda_questions": {
+      "strongest_associations": {
+        "top_predictor": "smoker",
+        "ranking_by_abs_pearson": [
+          {
+            "variable": "smoker_yes",
+            "pearson_r": 0.787234,
+            "abs_pearson_r": 0.787234,
+            "spearman_rho": 0.663611,
+            "pearson_p_value": 1.4067220949386057e-282
+          },
+          {
+            "variable": "age",
+            "pearson_r": 0.298308,
+            "abs_pearson_r": 0.298308,
+            "spearman_rho": 0.533523,
+            "pearson_p_value": 6.975748762691733e-29
+          },
+          {
+            "variable": "bmi",
+            "pearson_r": 0.198401,
+            "abs_pearson_r": 0.198401,
+            "spearman_rho": 0.119585,
+            "pearson_p_value": 2.4680404264513685e-13
+          },
+          {
+            "variable": "children",
+            "pearson_r": 0.067389,
+            "abs_pearson_r": 0.067389,
+            "spearman_rho": 0.1322,
+            "pearson_p_value": 0.013717026292986805
+          },
+          {
+            "variable": "sex_male",
+            "pearson_r": 0.058044,
+            "abs_pearson_r": 0.058044,
+            "spearman_rho": 0.010748,
+            "pearson_p_value": 0.03382079199512013
+          }
+        ],
+        "summary": "O tabagismo (smoker) apresenta de longe a maior associação com o Custo Médico Individual (r = 0.7872, η² = 0.6197), seguido por idade (age: r = 0.2983, ρ = 0.5335) e IMC (bmi: r = 0.1984). Dependentes (children), sexo e região exibem associações marginais muito fracas."
+      },
+      "linear_relationships": {
+        "age_charges_overall": {
+          "pearson_r": 0.298308,
+          "spearman_rho": 0.533523
+        },
+        "bmi_charges_overall": {
+          "pearson_r": 0.198401,
+          "spearman_rho": 0.119585
+        },
+        "age_charges_by_smoker": {
+          "no": {
+            "n": 1063,
+            "pearson_r": 0.6274,
+            "pearson_p_value": 2.151624322707352e-117,
+            "spearman_rho": 0.820275,
+            "spearman_p_value": 1.1136032001810144e-259
+          },
+          "yes": {
+            "n": 274,
+            "pearson_r": 0.368224,
+            "pearson_p_value": 3.1805852265486824e-10,
+            "spearman_rho": 0.451876,
+            "spearman_p_value": 3.4137318853494114e-15
+          }
+        },
+        "bmi_charges_by_smoker": {
+          "no": {
+            "n": 1063,
+            "pearson_r": 0.084077,
+            "pearson_p_value": 0.006091103478055469,
+            "spearman_rho": 0.105373,
+            "spearman_p_value": 0.0005793784869988558
+          },
+          "yes": {
+            "n": 274,
+            "pearson_r": 0.806481,
+            "pearson_p_value": 5.0196686317951564e-64,
+            "spearman_rho": 0.834228,
+            "spearman_p_value": 2.789393249174691e-72
+          }
+        },
+        "summary": "A idade mostra relação positiva aproximadamente linear (com leve curvatura) dentro de faixas de custo distintas. Já o IMC revela forte não linearidade/interação com o tabagismo: a correlação de Pearson entre bmi e charges é r = 0.8065 entre fumantes contra r = 0.0841 entre não fumantes, motivando a investigação de interação bmi × smoker."
+      },
+      "potential_outliers": {
+        "charges_iqr_count": 139,
+        "charges_iqr_percentage": 10.3964,
+        "charges_upper_fence_usd": 34524.777625,
+        "smoker_percentage_among_charges_outliers": 97.8417,
+        "bmi_iqr_count": 9,
+        "bmi_iqr_percentage": 0.6731,
+        "bmi_upper_fence": 47.315,
+        "extremes_preserved": true,
+        "summary": "Pela regra de Tukey (1,5×IQR), foram identificados 139 Beneficiários acima da cerca superior de charges (USD 34,524.78, sendo 97.8% fumantes) e 9 registros extremos em bmi. Todos representam casos clínicos/atuariais legítimos e foram preservados na Base Tratada."
+      },
+      "multicollinearity_indicators": {
+        "max_abs_pearson_between_predictors": 0.109344,
+        "strongest_predictor_pair": {
+          "var_1": "age",
+          "var_2": "bmi",
+          "pearson_r": 0.109344,
+          "abs_pearson_r": 0.109344,
+          "spearman_rho": 0.107897
+        },
+        "severe_pairwise_collinearity_detected": false,
+        "predictor_pairs_sorted": [
+          {
+            "var_1": "age",
+            "var_2": "bmi",
+            "pearson_r": 0.109344,
+            "abs_pearson_r": 0.109344,
+            "spearman_rho": 0.107897
+          },
+          {
+            "var_1": "smoker_yes",
+            "var_2": "sex_male",
+            "pearson_r": 0.076596,
+            "abs_pearson_r": 0.076596,
+            "spearman_rho": 0.076596
+          },
+          {
+            "var_1": "bmi",
+            "var_2": "sex_male",
+            "pearson_r": 0.046397,
+            "abs_pearson_r": 0.046397,
+            "spearman_rho": 0.044777
+          },
+          {
+            "var_1": "age",
+            "var_2": "children",
+            "pearson_r": 0.041536,
+            "abs_pearson_r": 0.041536,
+            "spearman_rho": 0.055813
+          },
+          {
+            "var_1": "age",
+            "var_2": "smoker_yes",
+            "pearson_r": -0.025587,
+            "abs_pearson_r": 0.025587,
+            "spearman_rho": -0.025798
+          },
+          {
+            "var_1": "age",
+            "var_2": "sex_male",
+            "pearson_r": -0.019814,
+            "abs_pearson_r": 0.019814,
+            "spearman_rho": -0.019748
+          },
+          {
+            "var_1": "children",
+            "var_2": "sex_male",
+            "pearson_r": 0.017848,
+            "abs_pearson_r": 0.017848,
+            "spearman_rho": 0.016372
+          },
+          {
+            "var_1": "bmi",
+            "var_2": "children",
+            "pearson_r": 0.012755,
+            "abs_pearson_r": 0.012755,
+            "spearman_rho": 0.015643
+          },
+          {
+            "var_1": "children",
+            "var_2": "smoker_yes",
+            "pearson_r": 0.007331,
+            "abs_pearson_r": 0.007331,
+            "spearman_rho": 0.016199
+          },
+          {
+            "var_1": "bmi",
+            "var_2": "smoker_yes",
+            "pearson_r": 0.003746,
+            "abs_pearson_r": 0.003746,
+            "spearman_rho": 0.002216
+          }
+        ],
+        "summary": "As correlações pareadas entre as variáveis explicativas originais são muito baixas (máximo |r| = 0.1093 entre age e bmi), não indicando multicolinearidade severa na especificação aditiva (a ser confirmada via VIF na modelagem)."
+      }
+    }
+  },
+  "split": {
+    "method": "train_test_split (scikit-learn)",
+    "test_size": 0.2,
+    "train_size": 0.8,
+    "random_state": 42,
+    "n_total": 1337,
+    "n_train": 1069,
+    "n_test": 268,
+    "train_proportion": 0.799551,
+    "test_proportion": 0.200449,
+    "index_overlap_count": 0,
+    "train_indices_sha256": "c44dafd384509e97751c44b0bef738757546eaa91b58d133c8aafa5aafc01e07",
+    "test_indices_sha256": "fa1d38c3e4a19aac802279bb5cdf74547f0ab921c94d80517d82f2b4f413cc5c",
+    "anti_leakage_policy": "Conjunto de Teste mantido estritamente isolado durante estimação de parâmetros MQO, validação cruzada 5-fold, seleção do Modelo Múltiplo Alternativo (M3) e bateria de diagnósticos estatísticos; consultado apenas uma única vez na avaliação preditiva final."
+  },
+  "models": {
+    "M1": {
+      "id": "M1",
+      "name": "Modelo Simples (M1)",
+      "short_name": "M1 (Simples: age)",
+      "formula": "charges = β₀ + β₁·age + ε",
+      "scale": "USD",
+      "predictors": [
+        "age"
+      ],
+      "reference_categories": {},
+      "n_obs_train": 1069,
+      "n_predictors": 1,
+      "df_model": 1,
+      "df_resid": 1067,
+      "coefficients": {
+        "const": {
+          "estimate": 3534.091733,
+          "classic": {
+            "se": 1019.853599,
+            "t_stat": 3.465293,
+            "p_value": 0.0005507142815206212,
+            "ci_lower": 1532.945428,
+            "ci_upper": 5535.238038,
+            "significant_at_05": true
+          },
+          "hc3": {
+            "se": 1056.827958,
+            "t_stat": 3.344056,
+            "p_value": 0.000854336390659591,
+            "ci_lower": 1460.394719,
+            "ci_upper": 5607.788747,
+            "significant_at_05": true
+          },
+          "significance_consistent_classic_vs_hc3": true
+        },
+        "age": {
+          "estimate": 242.258152,
+          "classic": {
+            "se": 24.5035,
+            "t_stat": 9.886675,
+            "p_value": 4.099984610695339e-22,
+            "ci_lower": 194.177635,
+            "ci_upper": 290.338669,
+            "significant_at_05": true
+          },
+          "hc3": {
+            "se": 25.086425,
+            "t_stat": 9.656942,
+            "p_value": 3.2870876234849664e-21,
+            "ci_lower": 193.033825,
+            "ci_upper": 291.482479,
+            "significant_at_05": true
+          },
+          "significance_consistent_classic_vs_hc3": true
+        }
+      },
+      "global_f_test": {
+        "objetivo": "Avaliar a significância estatística global do Modelo Simples (M1) na explicação da variabilidade do Custo Médico Individual no Conjunto de Treinamento.",
+        "h0": "Todos os coeficientes angulares dos preditores são simultaneamente iguais a zero (β₁ = … = β_1 = 0), isto é, o modelo não supera a média amostral.",
+        "h1": "Pelo menos um coeficiente angular difere de zero (∃ j ∈ {1, …, 1} tal que β_j ≠ 0), indicando poder explicativo conjunto.",
+        "estatistica": 97.746352,
+        "p_valor": 4.099984610694787e-22,
+        "df_num": 1,
+        "df_den": 1067,
+        "hc3_f_stat": 93.256527,
+        "hc3_p_value": 3.2870876234849664e-21,
+        "alfa": 0.05,
+        "decisao": "Rejeita-se H₀ ao nível de significância α = 0.05 (p < 0,001), confirmado também pela estatística F robusta HC3.",
+        "interpretacao": "Há evidência estatística altamente significativa de que o conjunto de preditores do Modelo Simples (M1) contribui conjuntamente para explicar o Custo Médico Individual (F(1, 1067) = 97.75; F_HC3 = 93.26).",
+        "limitacoes": "A significância global do teste F não implica suficiência preditiva, especificação funcional correta nem atendimento isolado aos pressupostos clássicos dos resíduos (normalidade e homocedasticidade), devendo ser analisada em conjunto com R² ajustado, erros em USD, validação cruzada e diagnósticos."
+      },
+      "train_metrics": {
+        "r2": 0.083921,
+        "r2_adj": 0.083062,
+        "mae": 8767.959266,
+        "mse": 125424692.501554,
+        "rmse": 11199.316609,
+        "aic": 22971.56457,
+        "bic": 22981.513528,
+        "residual_se": 11209.807774
+      },
+      "cv_5fold": {
+        "n_splits": 5,
+        "random_state": 42,
+        "fold_metrics": [
+          {
+            "fold": 1,
+            "n_train": 855,
+            "n_val": 214,
+            "r2": 0.087503,
+            "r2_adj": 0.083199,
+            "mae": 8495.643645,
+            "mse": 115130717.634389,
+            "rmse": 10729.898305
+          },
+          {
+            "fold": 2,
+            "n_train": 855,
+            "n_val": 214,
+            "r2": 0.067775,
+            "r2_adj": 0.063378,
+            "mae": 8516.449596,
+            "mse": 117934328.24941,
+            "rmse": 10859.757283
+          },
+          {
+            "fold": 3,
+            "n_train": 855,
+            "n_val": 214,
+            "r2": 0.123405,
+            "r2_adj": 0.11927,
+            "mae": 9063.944415,
+            "mse": 145075725.325318,
+            "rmse": 12044.738491
+          },
+          {
+            "fold": 4,
+            "n_train": 855,
+            "n_val": 214,
+            "r2": -0.026872,
+            "r2_adj": -0.031716,
+            "mae": 8948.881085,
+            "mse": 128291612.512141,
+            "rmse": 11326.588741
+          },
+          {
+            "fold": 5,
+            "n_train": 856,
+            "n_val": 213,
+            "r2": 0.113297,
+            "r2_adj": 0.109094,
+            "mae": 8877.627425,
+            "mse": 124497104.442926,
+            "rmse": 11157.827048
+          }
+        ],
+        "r2_mean": 0.073022,
+        "r2_std": 0.059951,
+        "r2_adj_mean": 0.068645,
+        "r2_adj_std": 0.060231,
+        "mae_mean": 8780.509233,
+        "mae_std": 259.322396,
+        "mse_mean": 126185897.632837,
+        "mse_std": 11773031.151008,
+        "rmse_mean": 11223.761974,
+        "rmse_std": 516.072654
+      }
+    },
+    "M2": {
+      "id": "M2",
+      "name": "Modelo Múltiplo Padrão (M2)",
+      "short_name": "M2 (Múltiplo Padrão)",
+      "formula": "charges = β₀ + β₁·age + β₂·bmi + β₃·children + β₄·smoker_yes + β₅·sex_male + β₆·region_northwest + β₇·region_southeast + β₈·region_southwest + ε",
+      "scale": "USD",
+      "predictors": [
+        "age",
+        "bmi",
+        "children",
+        "smoker_yes",
+        "sex_male",
+        "region_northwest",
+        "region_southeast",
+        "region_southwest"
+      ],
+      "reference_categories": {
+        "sex": "female",
+        "smoker": "no",
+        "region": "northeast"
+      },
+      "n_obs_train": 1069,
+      "n_predictors": 8,
+      "df_model": 8,
+      "df_resid": 1060,
+      "coefficients": {
+        "const": {
+          "estimate": -11092.652296,
+          "classic": {
+            "se": 1114.260203,
+            "t_stat": -9.955172,
+            "p_value": 2.2175503234456856e-22,
+            "ci_lower": -13279.05867,
+            "ci_upper": -8906.245922,
+            "significant_at_05": true
+          },
+          "hc3": {
+            "se": 1167.754037,
+            "t_stat": -9.499134,
+            "p_value": 1.357462140871842e-20,
+            "ci_lower": -13384.02451,
+            "ci_upper": -8801.280082,
+            "significant_at_05": true
+          },
+          "significance_consistent_classic_vs_hc3": true
+        },
+        "age": {
+          "estimate": 248.21072,
+          "classic": {
+            "se": 13.507334,
+            "t_stat": 18.375996,
+            "p_value": 1.1036240194516778e-65,
+            "ci_lower": 221.706568,
+            "ci_upper": 274.714872,
+            "significant_at_05": true
+          },
+          "hc3": {
+            "se": 13.798614,
+            "t_stat": 17.988091,
+            "p_value": 2.4246090071450953e-63,
+            "ci_lower": 221.135018,
+            "ci_upper": 275.286422,
+            "significant_at_05": true
+          },
+          "significance_consistent_classic_vs_hc3": true
+        },
+        "bmi": {
+          "estimate": 318.701441,
+          "classic": {
+            "se": 32.543377,
+            "t_stat": 9.793127,
+            "p_value": 9.741389379268918e-22,
+            "ci_lower": 254.84468,
+            "ci_upper": 382.558202,
+            "significant_at_05": true
+          },
+          "hc3": {
+            "se": 35.730167,
+            "t_stat": 8.919674,
+            "p_value": 2.009985850623163e-18,
+            "ci_lower": 248.591548,
+            "ci_upper": 388.811334,
+            "significant_at_05": true
+          },
+          "significance_consistent_classic_vs_hc3": true
+        },
+        "children": {
+          "estimate": 533.009989,
+          "classic": {
+            "se": 156.796272,
+            "t_stat": 3.399379,
+            "p_value": 0.0007005340498001021,
+            "ci_lower": 225.34364,
+            "ci_upper": 840.676338,
+            "significant_at_05": true
+          },
+          "hc3": {
+            "se": 149.290658,
+            "t_stat": 3.570284,
+            "p_value": 0.0003725802473291134,
+            "ci_lower": 240.07119,
+            "ci_upper": 825.948788,
+            "significant_at_05": true
+          },
+          "significance_consistent_classic_vs_hc3": true
+        },
+        "smoker_yes": {
+          "estimate": 23077.764593,
+          "classic": {
+            "se": 471.029768,
+            "t_stat": 48.994281,
+            "p_value": 1.3834488436510675e-274,
+            "ci_lower": 22153.507868,
+            "ci_upper": 24002.021318,
+            "significant_at_05": true
+          },
+          "hc3": {
+            "se": 650.959412,
+            "t_stat": 35.451926,
+            "p_value": 3.4590073734573166e-182,
+            "ci_lower": 21800.449112,
+            "ci_upper": 24355.080074,
+            "significant_at_05": true
+          },
+          "significance_consistent_classic_vs_hc3": true
+        },
+        "sex_male": {
+          "estimate": -101.542054,
+          "classic": {
+            "se": 375.787277,
+            "t_stat": -0.270212,
+            "p_value": 0.7870501239313569,
+            "ci_lower": -838.913537,
+            "ci_upper": 635.829429,
+            "significant_at_05": false
+          },
+          "hc3": {
+            "se": 375.940256,
+            "t_stat": -0.270102,
+            "p_value": 0.7871346887956842,
+            "ci_lower": -839.213712,
+            "ci_upper": 636.129604,
+            "significant_at_05": false
+          },
+          "significance_consistent_classic_vs_hc3": true
+        },
+        "region_northwest": {
+          "estimate": -391.761455,
+          "classic": {
+            "se": 537.999006,
+            "t_stat": -0.728182,
+            "p_value": 0.46666270975489327,
+            "ci_lower": -1447.425521,
+            "ci_upper": 663.902611,
+            "significant_at_05": false
+          },
+          "hc3": {
+            "se": 537.251423,
+            "t_stat": -0.729196,
+            "p_value": 0.4660430156999099,
+            "ci_lower": -1445.95861,
+            "ci_upper": 662.4357,
+            "significant_at_05": false
+          },
+          "significance_consistent_classic_vs_hc3": true
+        },
+        "region_southeast": {
+          "estimate": -838.919616,
+          "classic": {
+            "se": 546.100555,
+            "t_stat": -1.5362,
+            "p_value": 0.1247877822191342,
+            "ci_lower": -1910.480578,
+            "ci_upper": 232.641346,
+            "significant_at_05": false
+          },
+          "hc3": {
+            "se": 582.036946,
+            "t_stat": -1.441351,
+            "p_value": 0.149780849332833,
+            "ci_lower": -1980.995125,
+            "ci_upper": 303.155894,
+            "significant_at_05": false
+          },
+          "significance_consistent_classic_vs_hc3": true
+        },
+        "region_southwest": {
+          "estimate": -659.139752,
+          "classic": {
+            "se": 539.458579,
+            "t_stat": -1.221854,
+            "p_value": 0.2220344021409818,
+            "ci_lower": -1717.667798,
+            "ci_upper": 399.388295,
+            "significant_at_05": false
+          },
+          "hc3": {
+            "se": 520.742932,
+            "t_stat": -1.265768,
+            "p_value": 0.2058742769714558,
+            "ci_lower": -1680.943872,
+            "ci_upper": 362.664368,
+            "significant_at_05": false
+          },
+          "significance_consistent_classic_vs_hc3": true
+        }
+      },
+      "global_f_test": {
+        "objetivo": "Avaliar a significância estatística global do Modelo Múltiplo Padrão (M2) na explicação da variabilidade do Custo Médico Individual no Conjunto de Treinamento.",
+        "h0": "Todos os coeficientes angulares dos preditores são simultaneamente iguais a zero (β₁ = … = β_8 = 0), isto é, o modelo não supera a média amostral.",
+        "h1": "Pelo menos um coeficiente angular difere de zero (∃ j ∈ {1, …, 8} tal que β_j ≠ 0), indicando poder explicativo conjunto.",
+        "estatistica": 358.069552,
+        "p_valor": 4.936213126365398e-295,
+        "df_num": 8,
+        "df_den": 1060,
+        "hc3_f_stat": 217.529683,
+        "hc3_p_value": 1.5140851633603413e-217,
+        "alfa": 0.05,
+        "decisao": "Rejeita-se H₀ ao nível de significância α = 0.05 (p < 0,001), confirmado também pela estatística F robusta HC3.",
+        "interpretacao": "Há evidência estatística altamente significativa de que o conjunto de preditores do Modelo Múltiplo Padrão (M2) contribui conjuntamente para explicar o Custo Médico Individual (F(8, 1060) = 358.07; F_HC3 = 217.53).",
+        "limitacoes": "A significância global do teste F não implica suficiência preditiva, especificação funcional correta nem atendimento isolado aos pressupostos clássicos dos resíduos (normalidade e homocedasticidade), devendo ser analisada em conjunto com R² ajustado, erros em USD, validação cruzada e diagnósticos."
+      },
+      "train_metrics": {
+        "r2": 0.729906,
+        "r2_adj": 0.727867,
+        "mae": 4181.901538,
+        "mse": 36979860.904729,
+        "rmse": 6081.106882,
+        "aic": 21679.960604,
+        "bic": 21724.730914,
+        "residual_se": 6106.868335
+      },
+      "cv_5fold": {
+        "n_splits": 5,
+        "random_state": 42,
+        "fold_metrics": [
+          {
+            "fold": 1,
+            "n_train": 855,
+            "n_val": 214,
+            "r2": 0.729048,
+            "r2_adj": 0.718475,
+            "mae": 3872.830562,
+            "mse": 34186265.914345,
+            "rmse": 5846.902249
+          },
+          {
+            "fold": 2,
+            "n_train": 855,
+            "n_val": 214,
+            "r2": 0.715062,
+            "r2_adj": 0.703942,
+            "mae": 4174.152919,
+            "mse": 36047071.789382,
+            "rmse": 6003.921368
+          },
+          {
+            "fold": 3,
+            "n_train": 855,
+            "n_val": 214,
+            "r2": 0.772877,
+            "r2_adj": 0.764013,
+            "mae": 4193.925649,
+            "mse": 37588753.301765,
+            "rmse": 6130.966751
+          },
+          {
+            "fold": 4,
+            "n_train": 855,
+            "n_val": 214,
+            "r2": 0.68841,
+            "r2_adj": 0.67625,
+            "mae": 4467.571327,
+            "mse": 38928334.68324,
+            "rmse": 6239.257543
+          },
+          {
+            "fold": 5,
+            "n_train": 856,
+            "n_val": 213,
+            "r2": 0.708526,
+            "r2_adj": 0.697095,
+            "mae": 4401.336051,
+            "mse": 40924276.689741,
+            "rmse": 6397.208508
+          }
+        ],
+        "r2_mean": 0.722785,
+        "r2_std": 0.031595,
+        "r2_adj_mean": 0.711955,
+        "r2_adj_std": 0.032835,
+        "mae_mean": 4221.963302,
+        "mae_std": 233.164908,
+        "mse_mean": 37534940.475695,
+        "mse_std": 2591303.617644,
+        "rmse_mean": 6123.651284,
+        "rmse_std": 211.646615
+      }
+    },
+    "M3": {
+      "id": "M3",
+      "name": "Modelo Múltiplo Alternativo (M3)",
+      "short_name": "M3 (Alternativo: interação + age²)",
+      "formula": "charges = β₀ + β₁·age + β₂·bmi + β₃·children + β₄·smoker_yes + β₅·(bmi × smoker_yes) + β₆·age² + ε",
+      "scale": "USD",
+      "predictors": [
+        "age",
+        "bmi",
+        "children",
+        "smoker_yes",
+        "bmi_smoker",
+        "age_sq"
+      ],
+      "reference_categories": {
+        "smoker": "no"
+      },
+      "n_obs_train": 1069,
+      "n_predictors": 6,
+      "df_model": 6,
+      "df_resid": 1062,
+      "coefficients": {
+        "const": {
+          "estimate": 3494.640381,
+          "classic": {
+            "se": 1555.914724,
+            "t_stat": 2.246036,
+            "p_value": 0.024906638410479673,
+            "ci_lower": 441.624095,
+            "ci_upper": 6547.656668,
+            "significant_at_05": true
+          },
+          "hc3": {
+            "se": 1563.323966,
+            "t_stat": 2.235391,
+            "p_value": 0.025598915882095404,
+            "ci_lower": 427.085679,
+            "ci_upper": 6562.195084,
+            "significant_at_05": true
+          },
+          "significance_consistent_classic_vs_hc3": true
+        },
+        "age": {
+          "estimate": -82.319741,
+          "classic": {
+            "se": 73.839755,
+            "t_stat": -1.114843,
+            "p_value": 0.26516988660024315,
+            "ci_lower": -227.208128,
+            "ci_upper": 62.568646,
+            "significant_at_05": false
+          },
+          "hc3": {
+            "se": 77.806225,
+            "t_stat": -1.05801,
+            "p_value": 0.29029160858347947,
+            "ci_lower": -234.991136,
+            "ci_upper": 70.351654,
+            "significant_at_05": false
+          },
+          "significance_consistent_classic_vs_hc3": true
+        },
+        "bmi": {
+          "estimate": -3.951854,
+          "classic": {
+            "se": 27.993423,
+            "t_stat": -0.141171,
+            "p_value": 0.887761791982981,
+            "ci_lower": -58.880556,
+            "ci_upper": 50.976849,
+            "significant_at_05": false
+          },
+          "hc3": {
+            "se": 23.895276,
+            "t_stat": -0.165382,
+            "p_value": 0.8686746237757,
+            "ci_lower": -50.83917,
+            "ci_upper": 42.935463,
+            "significant_at_05": false
+          },
+          "significance_consistent_classic_vs_hc3": true
+        },
+        "children": {
+          "estimate": 755.969801,
+          "classic": {
+            "se": 131.17573,
+            "t_stat": 5.763031,
+            "p_value": 1.0818005259042464e-08,
+            "ci_lower": 498.576749,
+            "ci_upper": 1013.362852,
+            "significant_at_05": true
+          },
+          "hc3": {
+            "se": 138.540795,
+            "t_stat": 5.456658,
+            "p_value": 6.03675128549878e-08,
+            "ci_lower": 484.125017,
+            "ci_upper": 1027.814585,
+            "significant_at_05": true
+          },
+          "significance_consistent_classic_vs_hc3": true
+        },
+        "smoker_yes": {
+          "estimate": -21160.440367,
+          "classic": {
+            "se": 1891.617514,
+            "t_stat": -11.186427,
+            "p_value": 1.5355920593679391e-27,
+            "ci_lower": -24872.172756,
+            "ci_upper": -17448.707977,
+            "significant_at_05": true
+          },
+          "hc3": {
+            "se": 2095.265217,
+            "t_stat": -10.09917,
+            "p_value": 5.830944098270014e-23,
+            "ci_lower": -25271.770334,
+            "ci_upper": -17049.110399,
+            "significant_at_05": true
+          },
+          "significance_consistent_classic_vs_hc3": true
+        },
+        "bmi_smoker": {
+          "estimate": 1455.637731,
+          "classic": {
+            "se": 61.100766,
+            "t_stat": 23.823559,
+            "p_value": 7.57745708972492e-101,
+            "ci_lower": 1335.745791,
+            "ci_upper": 1575.52967,
+            "significant_at_05": true
+          },
+          "hc3": {
+            "se": 69.973213,
+            "t_stat": 20.802785,
+            "p_value": 6.795913641236257e-81,
+            "ci_lower": 1318.336274,
+            "ci_upper": 1592.939187,
+            "significant_at_05": true
+          },
+          "significance_consistent_classic_vs_hc3": true
+        },
+        "age_sq": {
+          "estimate": 4.312995,
+          "classic": {
+            "se": 0.918955,
+            "t_stat": 4.69337,
+            "p_value": 3.038422605137973e-06,
+            "ci_lower": 2.509822,
+            "ci_upper": 6.116168,
+            "significant_at_05": true
+          },
+          "hc3": {
+            "se": 0.948552,
+            "t_stat": 4.546927,
+            "p_value": 6.069176837144574e-06,
+            "ci_lower": 2.451747,
+            "ci_upper": 6.174243,
+            "significant_at_05": true
+          },
+          "significance_consistent_classic_vs_hc3": true
+        }
+      },
+      "global_f_test": {
+        "objetivo": "Avaliar a significância estatística global do Modelo Múltiplo Alternativo (M3) na explicação da variabilidade do Custo Médico Individual no Conjunto de Treinamento.",
+        "h0": "Todos os coeficientes angulares dos preditores são simultaneamente iguais a zero (β₁ = … = β_6 = 0), isto é, o modelo não supera a média amostral.",
+        "h1": "Pelo menos um coeficiente angular difere de zero (∃ j ∈ {1, …, 6} tal que β_j ≠ 0), indicando poder explicativo conjunto.",
+        "estatistica": 844.283881,
+        "p_valor": 0.0,
+        "df_num": 6,
+        "df_den": 1062,
+        "hc3_f_stat": 708.723503,
+        "hc3_p_value": 0.0,
+        "alfa": 0.05,
+        "decisao": "Rejeita-se H₀ ao nível de significância α = 0.05 (p < 0,001), confirmado também pela estatística F robusta HC3.",
+        "interpretacao": "Há evidência estatística altamente significativa de que o conjunto de preditores do Modelo Múltiplo Alternativo (M3) contribui conjuntamente para explicar o Custo Médico Individual (F(6, 1062) = 844.28; F_HC3 = 708.72).",
+        "limitacoes": "A significância global do teste F não implica suficiência preditiva, especificação funcional correta nem atendimento isolado aos pressupostos clássicos dos resíduos (normalidade e homocedasticidade), devendo ser analisada em conjunto com R² ajustado, erros em USD, validação cruzada e diagnósticos."
+      },
+      "train_metrics": {
+        "r2": 0.826689,
+        "r2_adj": 0.82571,
+        "mae": 2956.042016,
+        "mse": 23728854.498389,
+        "rmse": 4871.227207,
+        "aic": 21201.664901,
+        "bic": 21236.486254,
+        "residual_se": 4887.254789
+      },
+      "cv_5fold": {
+        "n_splits": 5,
+        "random_state": 42,
+        "fold_metrics": [
+          {
+            "fold": 1,
+            "n_train": 855,
+            "n_val": 214,
+            "r2": 0.800033,
+            "r2_adj": 0.794237,
+            "mae": 2951.032982,
+            "mse": 25230088.336871,
+            "rmse": 5022.956135
+          },
+          {
+            "fold": 2,
+            "n_train": 855,
+            "n_val": 214,
+            "r2": 0.817519,
+            "r2_adj": 0.81223,
+            "mae": 3007.083864,
+            "mse": 23085359.990654,
+            "rmse": 4804.722676
+          },
+          {
+            "fold": 3,
+            "n_train": 855,
+            "n_val": 214,
+            "r2": 0.861351,
+            "r2_adj": 0.857333,
+            "mae": 2908.70667,
+            "mse": 22946221.872227,
+            "rmse": 4790.221485
+          },
+          {
+            "fold": 4,
+            "n_train": 855,
+            "n_val": 214,
+            "r2": 0.806595,
+            "r2_adj": 0.800989,
+            "mae": 3077.888459,
+            "mse": 24162945.166335,
+            "rmse": 4915.581875
+          },
+          {
+            "fold": 5,
+            "n_train": 856,
+            "n_val": 213,
+            "r2": 0.819692,
+            "r2_adj": 0.81444,
+            "mae": 2965.840069,
+            "mse": 25316041.979347,
+            "rmse": 5031.504942
+          }
+        ],
+        "r2_mean": 0.821038,
+        "r2_std": 0.023922,
+        "r2_adj_mean": 0.815846,
+        "r2_adj_std": 0.024617,
+        "mae_mean": 2982.110409,
+        "mae_std": 64.061977,
+        "mse_mean": 24148131.469087,
+        "mse_std": 1130147.663332,
+        "rmse_mean": 4912.997423,
+        "rmse_std": 115.042363
+      }
+    },
+    "m3_selection_cv": {
+      "criterion": "Menor RMSE médio em validação cruzada 5-fold estritamente no Conjunto de Treinamento, aliado à parcimônia (AIC/BIC) e significância inferencial (clássica e HC3).",
+      "cv_folds": 5,
+      "random_state": 42,
+      "selected_candidate": "M3_alternativo",
+      "candidates": [
+        {
+          "id": "M2_full",
+          "label": "M2 Completo (6 variáveis: age, bmi, children, smoker, sex, region)",
+          "n_predictors": 8,
+          "predictors": [
+            "age",
+            "bmi",
+            "children",
+            "smoker_yes",
+            "sex_male",
+            "region_northwest",
+            "region_southeast",
+            "region_southwest"
+          ],
+          "train_r2": 0.729906,
+          "train_r2_adj": 0.727867,
+          "aic": 21679.960604,
+          "bic": 21724.730914,
+          "cv_r2_mean": 0.722785,
+          "cv_r2_std": 0.031595,
+          "cv_mae_mean": 4221.963302,
+          "cv_rmse_mean": 6123.651284,
+          "cv_rmse_std": 211.646615
+        },
+        {
+          "id": "M2_pruned",
+          "label": "M2 Parcimonioso (sem sex e region, não significativos em α = 5%)",
+          "n_predictors": 4,
+          "predictors": [
+            "age",
+            "bmi",
+            "children",
+            "smoker_yes"
+          ],
+          "train_r2": 0.729216,
+          "train_r2_adj": 0.728198,
+          "aic": 21674.686998,
+          "bic": 21699.559392,
+          "cv_r2_mean": 0.723853,
+          "cv_r2_std": 0.030566,
+          "cv_mae_mean": 4207.702728,
+          "cv_rmse_mean": 6112.2918,
+          "cv_rmse_std": 198.304752
+        },
+        {
+          "id": "M2_pruned_interaction",
+          "label": "M2 Parcimonioso + interação bmi × smoker",
+          "n_predictors": 5,
+          "predictors": [
+            "age",
+            "bmi",
+            "children",
+            "smoker_yes",
+            "bmi_smoker"
+          ],
+          "train_r2": 0.823094,
+          "train_r2_adj": 0.822262,
+          "aic": 21221.610993,
+          "bic": 21251.457867,
+          "cv_r2_mean": 0.818052,
+          "cv_r2_std": 0.025228,
+          "cv_mae_mean": 3010.601497,
+          "cv_rmse_mean": 4952.869421,
+          "cv_rmse_std": 149.644584
+        },
+        {
+          "id": "M3_alternativo",
+          "label": "Modelo Múltiplo Alternativo (M3: age, bmi, children, smoker, bmi × smoker, age²)",
+          "n_predictors": 6,
+          "predictors": [
+            "age",
+            "bmi",
+            "children",
+            "smoker_yes",
+            "bmi_smoker",
+            "age_sq"
+          ],
+          "train_r2": 0.826689,
+          "train_r2_adj": 0.82571,
+          "aic": 21201.664901,
+          "bic": 21236.486254,
+          "cv_r2_mean": 0.821038,
+          "cv_r2_std": 0.023922,
+          "cv_mae_mean": 2982.110409,
+          "cv_rmse_mean": 4912.997423,
+          "cv_rmse_std": 115.042363
+        }
+      ],
+      "justification": "No Conjunto de Treinamento, sex_male (p = 0,787) e as dummies de region (p ≥ 0,125) não apresentaram significância estatística em M2 (tanto clássico quanto HC3); sua remoção reduziu AIC/BIC e melhorou o RMSE em CV 5-fold. A inclusão da interação bmi × smoker (motivada pela EDA e pelos resíduos de M2) reduziu o RMSE em CV em US$ 1.159,42, e a adição do termo quadrático age² promoveu ganho adicional consistente em AIC, BIC, R² ajustado e RMSE em CV 5-fold (com menor desvio-padrão entre folds), preservando os efeitos principais age e bmi pelo princípio da hierarquia marginal e mantendo charges em USD."
+    }
+  },
+  "diagnostics": {
+    "M1": {
+      "linearidade": {
+        "objetivo": "Avaliar a adequação da forma funcional linear e a ausência de padrões sistemáticos nos resíduos do Modelo Simples (M1) no Conjunto de Treinamento.",
+        "residual_mean": 0.0,
+        "residual_std": 11204.558508,
+        "max_abs_residual": 48157.164521,
+        "corr_fitted_resid": 0.0,
+        "corr_fitted_abs_resid": -0.052669,
+        "corr_fitted_sq_resid": -0.02455,
+        "interpretacao": "Embora a correlação linear média entre resíduos e valores ajustados seja nula por construção do MQO, o gráfico de resíduos vs. ajustados revela separação em duas faixas paralelas bem definidas (não fumantes abaixo e fumantes muito acima da reta), evidenciando omissão de variável explicativa dominante (tabagismo).",
+        "limitacoes": "A inspeção gráfica de resíduos vs. valores ajustados é qualitativa e sensível à sobreposição de pontos; por isso é complementada pela curva suavizada LOWESS e pelos testes formais de Breusch-Pagan e validação cruzada."
+      },
+      "normalidade": {
+        "teste": "Shapiro-Wilk",
+        "objetivo": "Testar se os resíduos do Modelo Simples (M1) seguem distribuição normal no Conjunto de Treinamento.",
+        "h0": "Os resíduos do modelo provêm de uma população com distribuição normal.",
+        "h1": "Os resíduos do modelo não seguem distribuição normal.",
+        "estatistica": 0.662175,
+        "p_valor": 1.2652540952833724e-41,
+        "alfa": 0.05,
+        "residual_skewness": 1.746673,
+        "residual_excess_kurtosis": 1.951265,
+        "decisao": "Rejeita-se H₀ ao nível α = 0.05 (W = 0.6622, p < 0,001).",
+        "interpretacao": "Os resíduos do Modelo Simples (M1) afastam-se da normalidade exata (assimetria = 1.75; curtose excedente = 1.95), refletindo a cauda direita pesada de custos médicos individuais esporádicos muito elevados. Contudo, com tamanho amostral elevado (n = 1069), o Teorema Central do Limite assegura consistência e validade assintótica dos estimadores MQO e dos testes t/F (reforçados por Erro-Padrão Robusto HC3).",
+        "limitacoes": "O teste de Shapiro-Wilk tem altíssimo poder em amostras grandes (n = 1069), rejeitando H₀ mesmo diante de desvios moderados nas caudas; além disso, intervalos de predição individuais construídos sob normalidade exata tendem a subestimar eventos extremos na cauda superior."
+      },
+      "homocedasticidade": {
+        "teste": "Breusch-Pagan",
+        "objetivo": "Verificar se a variância dos erros do Modelo Simples (M1) é constante (homocedasticidade) em função dos preditores no Conjunto de Treinamento.",
+        "h0": "Os resíduos apresentam variância constante (homocedasticidade: Var(ε_i | X_i) = σ²).",
+        "h1": "A variância dos resíduos depende linearmente de pelo menos um preditor (heterocedasticidade).",
+        "estatistica": 0.6443,
+        "p_valor": 0.42215785434944764,
+        "f_stat": 0.643483,
+        "f_p_value": 0.4226310671614071,
+        "alfa": 0.05,
+        "hc3_concordant_params": 2,
+        "hc3_total_params": 2,
+        "hc3_concordance_rate": 1.0,
+        "min_se_ratio_hc3_to_classic": 1.023789,
+        "max_se_ratio_hc3_to_classic": 1.036255,
+        "decisao": "Não se rejeita H₀ ao nível α = 0.05 (LM = 0.64, p = 0.4222).",
+        "interpretacao": "O teste de Breusch-Pagan não rejeitou homocedasticidade linear em função de age isoladamente (LM = 0.64, p = 0.4222), porém essa ausência de rejeição ocorre porque a dispersão de M1 já é massiva e bimodal em toda a faixa etária pela omissão do tabagismo. A verificação via Erro-Padrão Robusto (HC3) mantém concordância em 2/2 parâmetros.",
+        "limitacoes": "O teste clássico de Breusch-Pagan detecta principalmente heterocedasticidade que varia linearmente com os regressores e pode ser sensível à não normalidade das caudas; por isso é sempre acompanhado pela análise visual dos resíduos e pelo Erro-Padrão Robusto (HC3)."
+      },
+      "multicolinearidade": {
+        "applicable": false,
+        "objetivo": "Avaliar o grau de colinearidade entre preditores múltiplos por meio do VIF.",
+        "criterio": "VIF > 5 (atenção moderada); VIF > 10 (multicolinearidade severa).",
+        "vif_by_predictor": {},
+        "max_vif": null,
+        "decisao": "Não aplicável ao Modelo Simples (M1), que possui apenas um preditor (age).",
+        "interpretacao": "Por conter um único regressor explicativo (age), não existe possibilidade de dependência linear entre variáveis explicativas no Modelo Simples (M1).",
+        "limitacoes": "O diagnóstico de VIF só se aplica a modelos de regressão linear múltipla (p ≥ 2)."
+      },
+      "independencia": {
+        "teste": "Durbin-Watson",
+        "objetivo": "Avaliar a ausência de autocorrelação serial de primeira ordem nos resíduos do Modelo Simples (M1) no Conjunto de Treinamento.",
+        "h0": "Não há autocorrelação de primeira ordem nos resíduos (ρ₁ = 0).",
+        "h1": "Existe autocorrelação de primeira ordem nos resíduos (ρ₁ ≠ 0).",
+        "estatistica": 1.897845,
+        "alfa": 0.05,
+        "faixa_referencia": [
+          1.5,
+          2.5
+        ],
+        "decisao": "Estatística DW = 1.8978, situada na faixa de referência [1,5; 2,5] (próxima de 2,0), compatível com não rejeição de H₀.",
+        "interpretacao": "O valor DW = 1.8978 muito próximo de 2,0 não indica dependência serial entre observações adjacentes do Conjunto de Treinamento. Como a base possui delineamento transversal (cross-section de Beneficiários independentes sem ordenação temporal), a independência decorre primordialmente do desenho amostral.",
+        "limitacoes": "Em dados de corte transversal sem índice cronológico, a estatística de Durbin-Watson depende da ordenação arbitrária das linhas após a divisão aleatória e funciona apenas como verificação de sanidade contra artefatos de ordenação, não substituindo a análise substantiva da independência amostral (eventual agrupamento familiar não observado)."
+      },
+      "observacoes_influentes": {
+        "teste": "Distância de Cook",
+        "objetivo": "Identificar Beneficiários com alta influência combinada (alavancagem e resíduo) sobre os coeficientes estimados do Modelo Simples (M1) no Conjunto de Treinamento.",
+        "criterio": "Limiar exploratório 4/n = 0.00374 (sinaliza observações para inspeção) e limiar crítico D_i > 1,0 (influência severa capaz de distorcer o ajuste).",
+        "n_train": 1069,
+        "threshold_4_over_n": 0.0037418147801683817,
+        "threshold_severe": 1.0,
+        "count_above_4_over_n": 81,
+        "pct_above_4_over_n": 7.577175,
+        "count_above_1": 0,
+        "max_cooks_d": 0.014491,
+        "top_5_influential": [
+          {
+            "beneficiary_index": 1240,
+            "cooks_d": 0.014491,
+            "age": 64,
+            "bmi": 36.96,
+            "children": 2,
+            "smoker": "yes",
+            "charges": 49577.6624,
+            "predicted": 19038.613455,
+            "residual": 30539.048945
+          },
+          {
+            "beneficiary_index": 328,
+            "cooks_d": 0.012967,
+            "age": 64,
+            "bmi": 33.8,
+            "children": 1,
+            "smoker": "yes",
+            "charges": 47928.03,
+            "predicted": 19038.613455,
+            "residual": 28889.416545
+          },
+          {
+            "beneficiary_index": 94,
+            "cooks_d": 0.012402,
+            "age": 64,
+            "bmi": 31.3,
+            "children": 2,
+            "smoker": "yes",
+            "charges": 47291.055,
+            "predicted": 19038.613455,
+            "residual": 28252.441545
+          },
+          {
+            "beneficiary_index": 1046,
+            "cooks_d": 0.011925,
+            "age": 22,
+            "bmi": 52.58,
+            "children": 1,
+            "smoker": "yes",
+            "charges": 44501.3982,
+            "predicted": 8863.771075,
+            "residual": 35637.627125
+          },
+          {
+            "beneficiary_index": 251,
+            "cooks_d": 0.011866,
+            "age": 63,
+            "bmi": 32.2,
+            "children": 2,
+            "smoker": "yes",
+            "charges": 47305.305,
+            "predicted": 18796.355303,
+            "residual": 28508.949697
+          }
+        ],
+        "decisao": "Nenhuma observação ultrapassa o limiar crítico D_i > 1,0 (máximo D = 0.0145); há 81 observações (7.6%) acima do limiar exploratório conservador 4/n = 0.00374, preservadas na amostra.",
+        "interpretacao": "Os coeficientes do Modelo Simples (M1) não são dominados por nenhum Beneficiário isolado (D_máx = 0.0145 ≪ 1,0). As observações com maior Distância de Cook correspondem a casos reais de custos médicos elevados inesperados (como não fumantes com despesas médicas atípicas ou fumantes com IMC extremo), cuja exclusão arbitrária enviesaria o risco atuarial.",
+        "limitacoes": "O ponto de corte 4/n é conservador em amostras grandes (n = 1.069) e tende a sinalizar cerca de 5%–8% das observações mesmo em dados legítimos; por isso deve ser interpretado em conjunto com o limiar D_i > 1,0 e a plausibilidade substantiva dos registros."
+      }
+    },
+    "M2": {
+      "linearidade": {
+        "objetivo": "Avaliar a adequação da forma funcional linear e a ausência de padrões sistemáticos nos resíduos do Modelo Múltiplo Padrão (M2) no Conjunto de Treinamento.",
+        "residual_mean": 0.0,
+        "residual_std": 6083.953176,
+        "max_abs_residual": 30702.964305,
+        "corr_fitted_resid": 0.0,
+        "corr_fitted_abs_resid": 0.483657,
+        "corr_fitted_sq_resid": 0.251298,
+        "interpretacao": "O gráfico de resíduos vs. valores ajustados exibe padrão curvilíneo e abertura sistemática em forma de leque/grupos distintos em torno de US$ 25.000–40.000, denunciando não linearidade residual e ausência do termo de interação bmi × smoker.",
+        "limitacoes": "A inspeção gráfica de resíduos vs. valores ajustados é qualitativa e sensível à sobreposição de pontos; por isso é complementada pela curva suavizada LOWESS e pelos testes formais de Breusch-Pagan e validação cruzada."
+      },
+      "normalidade": {
+        "teste": "Shapiro-Wilk",
+        "objetivo": "Testar se os resíduos do Modelo Múltiplo Padrão (M2) seguem distribuição normal no Conjunto de Treinamento.",
+        "h0": "Os resíduos do modelo provêm de uma população com distribuição normal.",
+        "h1": "Os resíduos do modelo não seguem distribuição normal.",
+        "estatistica": 0.882996,
+        "p_valor": 1.2195200670958543e-27,
+        "alfa": 0.05,
+        "residual_skewness": 1.329665,
+        "residual_excess_kurtosis": 2.709793,
+        "decisao": "Rejeita-se H₀ ao nível α = 0.05 (W = 0.8830, p < 0,001).",
+        "interpretacao": "Os resíduos do Modelo Múltiplo Padrão (M2) afastam-se da normalidade exata (assimetria = 1.33; curtose excedente = 2.71), refletindo a cauda direita pesada de custos médicos individuais esporádicos muito elevados. Contudo, com tamanho amostral elevado (n = 1069), o Teorema Central do Limite assegura consistência e validade assintótica dos estimadores MQO e dos testes t/F (reforçados por Erro-Padrão Robusto HC3).",
+        "limitacoes": "O teste de Shapiro-Wilk tem altíssimo poder em amostras grandes (n = 1069), rejeitando H₀ mesmo diante de desvios moderados nas caudas; além disso, intervalos de predição individuais construídos sob normalidade exata tendem a subestimar eventos extremos na cauda superior."
+      },
+      "homocedasticidade": {
+        "teste": "Breusch-Pagan",
+        "objetivo": "Verificar se a variância dos erros do Modelo Múltiplo Padrão (M2) é constante (homocedasticidade) em função dos preditores no Conjunto de Treinamento.",
+        "h0": "Os resíduos apresentam variância constante (homocedasticidade: Var(ε_i | X_i) = σ²).",
+        "h1": "A variância dos resíduos depende linearmente de pelo menos um preditor (heterocedasticidade).",
+        "estatistica": 86.490598,
+        "p_valor": 2.392932740980657e-15,
+        "f_stat": 11.664015,
+        "f_p_value": 5.394939340239267e-16,
+        "alfa": 0.05,
+        "hc3_concordant_params": 9,
+        "hc3_total_params": 9,
+        "hc3_concordance_rate": 1.0,
+        "min_se_ratio_hc3_to_classic": 0.952131,
+        "max_se_ratio_hc3_to_classic": 1.381992,
+        "decisao": "Rejeita-se H₀ ao nível α = 0.05 (LM = 86.49, p < 0,001), evidenciando heterocedasticidade nos resíduos.",
+        "interpretacao": "Há evidência estatística forte de variância não constante dos resíduos no Modelo Múltiplo Padrão (M2) (Breusch-Pagan LM = 86.49, F = 11.66). Por isso, os erros-padrão clássicos de MQO podem ser enviesados; a verificação via Erro-Padrão Robusto (HC3) confirma concordância de significância em 9/9 parâmetros (razão EP_HC3/EP_clássico entre 0.95 e 1.38).",
+        "limitacoes": "O teste clássico de Breusch-Pagan detecta principalmente heterocedasticidade que varia linearmente com os regressores e pode ser sensível à não normalidade das caudas; por isso é sempre acompanhado pela análise visual dos resíduos e pelo Erro-Padrão Robusto (HC3)."
+      },
+      "multicolinearidade": {
+        "applicable": true,
+        "objetivo": "Quantificar a inflação da variância dos coeficientes por colinearidade entre os preditores do Modelo Múltiplo Padrão (M2) via Fator de Inflação da Variância (VIF).",
+        "criterio": "VIF < 5 indica ausência de multicolinearidade preocupante; VIF > 10 indica colinearidade severa.",
+        "vif_by_predictor": {
+          "age": 1.023864,
+          "bmi": 1.110796,
+          "children": 1.004939,
+          "smoker_yes": 1.018267,
+          "sex_male": 1.011112,
+          "region_northwest": 1.542936,
+          "region_southeast": 1.678878,
+          "region_southwest": 1.555261
+        },
+        "max_vif": 1.678878,
+        "moderate_collinearity_gt_5": false,
+        "severe_collinearity_gt_10": false,
+        "decisao": "Ausência de multicolinearidade problemática (VIF máximo = 1.68, todos os preditores amplamente abaixo de 5).",
+        "interpretacao": "Todos os oito regressores do Modelo Múltiplo Padrão (M2) apresentam VIF entre 1.00 e 1.68, confirmando quase ortogonalidade entre as variáveis explicativas e estabilidade na estimação dos coeficientes parciais.",
+        "limitacoes": "O VIF mede apenas relações lineares entre os regressores incluídos no modelo, não detectando interações omitidas nem relações não lineares com a variável resposta."
+      },
+      "independencia": {
+        "teste": "Durbin-Watson",
+        "objetivo": "Avaliar a ausência de autocorrelação serial de primeira ordem nos resíduos do Modelo Múltiplo Padrão (M2) no Conjunto de Treinamento.",
+        "h0": "Não há autocorrelação de primeira ordem nos resíduos (ρ₁ = 0).",
+        "h1": "Existe autocorrelação de primeira ordem nos resíduos (ρ₁ ≠ 0).",
+        "estatistica": 1.966376,
+        "alfa": 0.05,
+        "faixa_referencia": [
+          1.5,
+          2.5
+        ],
+        "decisao": "Estatística DW = 1.9664, situada na faixa de referência [1,5; 2,5] (próxima de 2,0), compatível com não rejeição de H₀.",
+        "interpretacao": "O valor DW = 1.9664 muito próximo de 2,0 não indica dependência serial entre observações adjacentes do Conjunto de Treinamento. Como a base possui delineamento transversal (cross-section de Beneficiários independentes sem ordenação temporal), a independência decorre primordialmente do desenho amostral.",
+        "limitacoes": "Em dados de corte transversal sem índice cronológico, a estatística de Durbin-Watson depende da ordenação arbitrária das linhas após a divisão aleatória e funciona apenas como verificação de sanidade contra artefatos de ordenação, não substituindo a análise substantiva da independência amostral (eventual agrupamento familiar não observado)."
+      },
+      "observacoes_influentes": {
+        "teste": "Distância de Cook",
+        "objetivo": "Identificar Beneficiários com alta influência combinada (alavancagem e resíduo) sobre os coeficientes estimados do Modelo Múltiplo Padrão (M2) no Conjunto de Treinamento.",
+        "criterio": "Limiar exploratório 4/n = 0.00374 (sinaliza observações para inspeção) e limiar crítico D_i > 1,0 (influência severa capaz de distorcer o ajuste).",
+        "n_train": 1069,
+        "threshold_4_over_n": 0.0037418147801683817,
+        "threshold_severe": 1.0,
+        "count_above_4_over_n": 67,
+        "pct_above_4_over_n": 6.26754,
+        "count_above_1": 0,
+        "max_cooks_d": 0.026039,
+        "top_5_influential": [
+          {
+            "beneficiary_index": 577,
+            "cooks_d": 0.026039,
+            "age": 31,
+            "bmi": 38.095,
+            "children": 1,
+            "smoker": "yes",
+            "charges": 58571.07448,
+            "predicted": 32353.586006,
+            "residual": 26217.488474
+          },
+          {
+            "beneficiary_index": 1299,
+            "cooks_d": 0.025062,
+            "age": 45,
+            "bmi": 30.36,
+            "children": 0,
+            "smoker": "yes",
+            "charges": 62592.87309,
+            "predicted": 31889.908785,
+            "residual": 30702.964305
+          },
+          {
+            "beneficiary_index": 1011,
+            "cooks_d": 0.01615,
+            "age": 61,
+            "bmi": 33.33,
+            "children": 4,
+            "smoker": "no",
+            "charges": 36580.28216,
+            "predicted": 15963.641004,
+            "residual": 20616.641156
+          },
+          {
+            "beneficiary_index": 219,
+            "cooks_d": 0.01493,
+            "age": 24,
+            "bmi": 23.21,
+            "children": 0,
+            "smoker": "no",
+            "charges": 25081.76784,
+            "predicted": 1422.545818,
+            "residual": 23659.222022
+          },
+          {
+            "beneficiary_index": 1026,
+            "cooks_d": 0.013644,
+            "age": 23,
+            "bmi": 18.715,
+            "children": 0,
+            "smoker": "no",
+            "charges": 21595.38229,
+            "predicted": 87.388228,
+            "residual": 21507.994062
+          }
+        ],
+        "decisao": "Nenhuma observação ultrapassa o limiar crítico D_i > 1,0 (máximo D = 0.0260); há 67 observações (6.3%) acima do limiar exploratório conservador 4/n = 0.00374, preservadas na amostra.",
+        "interpretacao": "Os coeficientes do Modelo Múltiplo Padrão (M2) não são dominados por nenhum Beneficiário isolado (D_máx = 0.0260 ≪ 1,0). As observações com maior Distância de Cook correspondem a casos reais de custos médicos elevados inesperados (como não fumantes com despesas médicas atípicas ou fumantes com IMC extremo), cuja exclusão arbitrária enviesaria o risco atuarial.",
+        "limitacoes": "O ponto de corte 4/n é conservador em amostras grandes (n = 1.069) e tende a sinalizar cerca de 5%–8% das observações mesmo em dados legítimos; por isso deve ser interpretado em conjunto com o limiar D_i > 1,0 e a plausibilidade substantiva dos registros."
+      }
+    },
+    "M3": {
+      "linearidade": {
+        "objetivo": "Avaliar a adequação da forma funcional linear e a ausência de padrões sistemáticos nos resíduos do Modelo Múltiplo Alternativo (M3) no Conjunto de Treinamento.",
+        "residual_mean": 0.0,
+        "residual_std": 4873.50721,
+        "max_abs_residual": 31156.06353,
+        "corr_fitted_resid": 0.0,
+        "corr_fitted_abs_resid": 0.159006,
+        "corr_fitted_sq_resid": 0.049227,
+        "interpretacao": "Com a introdução da interação bmi × smoker e do termo quadrático age², a nuvem de resíduos concentra-se de forma muito mais homogênea ao redor da linha zero ao longo de toda a faixa de valores ajustados, eliminando o padrão sistemático observado em M1 e M2 (permanecendo apenas uma cauda superior assimétrica de despesas médicas atípicas elevadas).",
+        "limitacoes": "A inspeção gráfica de resíduos vs. valores ajustados é qualitativa e sensível à sobreposição de pontos; por isso é complementada pela curva suavizada LOWESS e pelos testes formais de Breusch-Pagan e validação cruzada."
+      },
+      "normalidade": {
+        "teste": "Shapiro-Wilk",
+        "objetivo": "Testar se os resíduos do Modelo Múltiplo Alternativo (M3) seguem distribuição normal no Conjunto de Treinamento.",
+        "h0": "Os resíduos do modelo provêm de uma população com distribuição normal.",
+        "h1": "Os resíduos do modelo não seguem distribuição normal.",
+        "estatistica": 0.623083,
+        "p_valor": 3.0731585186120974e-43,
+        "alfa": 0.05,
+        "residual_skewness": 2.599606,
+        "residual_excess_kurtosis": 7.675881,
+        "decisao": "Rejeita-se H₀ ao nível α = 0.05 (W = 0.6231, p < 0,001).",
+        "interpretacao": "Os resíduos do Modelo Múltiplo Alternativo (M3) afastam-se da normalidade exata (assimetria = 2.60; curtose excedente = 7.68), refletindo a cauda direita pesada de custos médicos individuais esporádicos muito elevados. Contudo, com tamanho amostral elevado (n = 1069), o Teorema Central do Limite assegura consistência e validade assintótica dos estimadores MQO e dos testes t/F (reforçados por Erro-Padrão Robusto HC3).",
+        "limitacoes": "O teste de Shapiro-Wilk tem altíssimo poder em amostras grandes (n = 1069), rejeitando H₀ mesmo diante de desvios moderados nas caudas; além disso, intervalos de predição individuais construídos sob normalidade exata tendem a subestimar eventos extremos na cauda superior."
+      },
+      "homocedasticidade": {
+        "teste": "Breusch-Pagan",
+        "objetivo": "Verificar se a variância dos erros do Modelo Múltiplo Alternativo (M3) é constante (homocedasticidade) em função dos preditores no Conjunto de Treinamento.",
+        "h0": "Os resíduos apresentam variância constante (homocedasticidade: Var(ε_i | X_i) = σ²).",
+        "h1": "A variância dos resíduos depende linearmente de pelo menos um preditor (heterocedasticidade).",
+        "estatistica": 5.221586,
+        "p_valor": 0.5157234102224824,
+        "f_stat": 0.868809,
+        "f_p_value": 0.5171891555406178,
+        "alfa": 0.05,
+        "hc3_concordant_params": 7,
+        "hc3_total_params": 7,
+        "hc3_concordance_rate": 1.0,
+        "min_se_ratio_hc3_to_classic": 0.853603,
+        "max_se_ratio_hc3_to_classic": 1.14521,
+        "decisao": "Não se rejeita H₀ ao nível α = 0.05 (LM = 5.22, p = 0.5157).",
+        "interpretacao": "Ao incluir a interação bmi × smoker e age², o Modelo Múltiplo Alternativo (M3) reduziu drasticamente a estatística de Breusch-Pagan (LM = 5.22, p = 0.5157), não se rejeitando homocedasticidade em α = 5%. Ainda assim, conforme ADR-0003, reporta-se o Erro-Padrão Robusto (HC3) como verificação complementar de robustez inferencial (concordância de 7/7 parâmetros; razão EP_HC3/EP_clássico entre 0.85 e 1.15).",
+        "limitacoes": "O teste clássico de Breusch-Pagan detecta principalmente heterocedasticidade que varia linearmente com os regressores e pode ser sensível à não normalidade das caudas; por isso é sempre acompanhado pela análise visual dos resíduos e pelo Erro-Padrão Robusto (HC3)."
+      },
+      "multicolinearidade": {
+        "applicable": true,
+        "objetivo": "Avaliar a multicolinearidade entre os preditores do Modelo Múltiplo Alternativo (M3), distinguindo colinearidade estrutural (termos não centrados age² e bmi × smoker) de colinearidade substantiva entre as variáveis originais.",
+        "criterio": "VIF bruto e VIF após centralização de age e bmi na média do Conjunto de Treinamento (limiar crítico: VIF > 5 moderado; VIF > 10 severo).",
+        "vif_by_predictor": {
+          "age": 47.773892,
+          "bmi": 1.283301,
+          "children": 1.098203,
+          "smoker_yes": 25.641231,
+          "bmi_smoker": 25.819181,
+          "age_sq": 47.650555
+        },
+        "max_vif": 47.773892,
+        "vif_centered_by_predictor": {
+          "age_c": 1.030763,
+          "bmi_c": 1.283301,
+          "children": 1.098203,
+          "smoker_yes": 1.003335,
+          "bmi_c_smoker": 1.266598,
+          "age_c_sq": 1.103341
+        },
+        "max_vif_centered": 1.283301,
+        "structural_collinearity_explained": true,
+        "non_structural_collinearity_detected": false,
+        "decisao": "VIF bruto elevado apenas por colinearidade estrutural (máx. bruto = 47.77 em age/age² e bmi_smoker/smoker_yes); após centralização na média do treino, VIF máximo = 1.28 (< 5), confirmando ausência de multicolinearidade real.",
+        "interpretacao": "Na parametrização direta em escala original, os pares (age, age²) e (smoker_yes, bmi × smoker) geram VIF bruto elevado (até 47.77), fenômeno puramente algébrico/estrutural que não altera as previsões, o R², o teste F nem os erros-padrão dos termos de maior ordem. Ao centrar age e bmi em suas médias de treino, todos os VIFs caem para o intervalo [1.00; 1.28], descartando multicolinearidade substantiva.",
+        "limitacoes": "Na forma não centrada, os coeficientes individuais dos efeitos principais age e bmi representam inclinações avaliadas em zero (fora do suporte amostral) e não devem ser interpretados isoladamente dos termos age² e bmi × smoker (princípio da hierarquia marginal)."
+      },
+      "independencia": {
+        "teste": "Durbin-Watson",
+        "objetivo": "Avaliar a ausência de autocorrelação serial de primeira ordem nos resíduos do Modelo Múltiplo Alternativo (M3) no Conjunto de Treinamento.",
+        "h0": "Não há autocorrelação de primeira ordem nos resíduos (ρ₁ = 0).",
+        "h1": "Existe autocorrelação de primeira ordem nos resíduos (ρ₁ ≠ 0).",
+        "estatistica": 2.008841,
+        "alfa": 0.05,
+        "faixa_referencia": [
+          1.5,
+          2.5
+        ],
+        "decisao": "Estatística DW = 2.0088, situada na faixa de referência [1,5; 2,5] (próxima de 2,0), compatível com não rejeição de H₀.",
+        "interpretacao": "O valor DW = 2.0088 muito próximo de 2,0 não indica dependência serial entre observações adjacentes do Conjunto de Treinamento. Como a base possui delineamento transversal (cross-section de Beneficiários independentes sem ordenação temporal), a independência decorre primordialmente do desenho amostral.",
+        "limitacoes": "Em dados de corte transversal sem índice cronológico, a estatística de Durbin-Watson depende da ordenação arbitrária das linhas após a divisão aleatória e funciona apenas como verificação de sanidade contra artefatos de ordenação, não substituindo a análise substantiva da independência amostral (eventual agrupamento familiar não observado)."
+      },
+      "observacoes_influentes": {
+        "teste": "Distância de Cook",
+        "objetivo": "Identificar Beneficiários com alta influência combinada (alavancagem e resíduo) sobre os coeficientes estimados do Modelo Múltiplo Alternativo (M3) no Conjunto de Treinamento.",
+        "criterio": "Limiar exploratório 4/n = 0.00374 (sinaliza observações para inspeção) e limiar crítico D_i > 1,0 (influência severa capaz de distorcer o ajuste).",
+        "n_train": 1069,
+        "threshold_4_over_n": 0.0037418147801683817,
+        "threshold_severe": 1.0,
+        "count_above_4_over_n": 70,
+        "pct_above_4_over_n": 6.548176,
+        "count_above_1": 0,
+        "max_cooks_d": 0.107532,
+        "top_5_influential": [
+          {
+            "beneficiary_index": 1046,
+            "cooks_d": 0.107532,
+            "age": 22,
+            "bmi": 52.58,
+            "children": 1,
+            "smoker": "yes",
+            "charges": 44501.3982,
+            "predicted": 59696.268448,
+            "residual": -15194.870248
+          },
+          {
+            "beneficiary_index": 1299,
+            "cooks_d": 0.044038,
+            "age": 45,
+            "bmi": 30.36,
+            "children": 0,
+            "smoker": "yes",
+            "charges": 62592.87309,
+            "predicted": 31436.80956,
+            "residual": 31156.06353
+          },
+          {
+            "beneficiary_index": 1011,
+            "cooks_d": 0.031026,
+            "age": 61,
+            "bmi": 33.33,
+            "children": 4,
+            "smoker": "no",
+            "charges": 36580.28216,
+            "predicted": 17413.954117,
+            "residual": 19166.328043
+          },
+          {
+            "beneficiary_index": 577,
+            "cooks_d": 0.028149,
+            "age": 31,
+            "bmi": 38.095,
+            "children": 1,
+            "smoker": "yes",
+            "charges": 58571.07448,
+            "predicted": 39985.01942,
+            "residual": 18586.05506
+          },
+          {
+            "beneficiary_index": 916,
+            "cooks_d": 0.018091,
+            "age": 45,
+            "bmi": 22.895,
+            "children": 0,
+            "smoker": "yes",
+            "charges": 35069.37452,
+            "predicted": 20599.97449,
+            "residual": 14469.40003
+          }
+        ],
+        "decisao": "Nenhuma observação ultrapassa o limiar crítico D_i > 1,0 (máximo D = 0.1075); há 70 observações (6.5%) acima do limiar exploratório conservador 4/n = 0.00374, preservadas na amostra.",
+        "interpretacao": "Os coeficientes do Modelo Múltiplo Alternativo (M3) não são dominados por nenhum Beneficiário isolado (D_máx = 0.1075 ≪ 1,0). As observações com maior Distância de Cook correspondem a casos reais de custos médicos elevados inesperados (como não fumantes com despesas médicas atípicas ou fumantes com IMC extremo), cuja exclusão arbitrária enviesaria o risco atuarial.",
+        "limitacoes": "O ponto de corte 4/n é conservador em amostras grandes (n = 1.069) e tende a sinalizar cerca de 5%–8% das observações mesmo em dados legítimos; por isso deve ser interpretado em conjunto com o limiar D_i > 1,0 e a plausibilidade substantiva dos registros."
+      }
+    },
+    "summary_table": [
+      {
+        "model": "M1",
+        "name": "Modelo Simples (M1)",
+        "shapiro_w": 0.662175,
+        "shapiro_p": 1.2652540952833724e-41,
+        "breusch_pagan_lm": 0.6443,
+        "breusch_pagan_p": 0.42215785434944764,
+        "max_vif": null,
+        "max_vif_centered": null,
+        "durbin_watson": 1.897845,
+        "cooks_d_max": 0.014491,
+        "cooks_d_above_4n": 81,
+        "cooks_d_above_1": 0,
+        "hc3_concordance_rate": 1.0
+      },
+      {
+        "model": "M2",
+        "name": "Modelo Múltiplo Padrão (M2)",
+        "shapiro_w": 0.882996,
+        "shapiro_p": 1.2195200670958543e-27,
+        "breusch_pagan_lm": 86.490598,
+        "breusch_pagan_p": 2.392932740980657e-15,
+        "max_vif": 1.678878,
+        "max_vif_centered": null,
+        "durbin_watson": 1.966376,
+        "cooks_d_max": 0.026039,
+        "cooks_d_above_4n": 67,
+        "cooks_d_above_1": 0,
+        "hc3_concordance_rate": 1.0
+      },
+      {
+        "model": "M3",
+        "name": "Modelo Múltiplo Alternativo (M3)",
+        "shapiro_w": 0.623083,
+        "shapiro_p": 3.0731585186120974e-43,
+        "breusch_pagan_lm": 5.221586,
+        "breusch_pagan_p": 0.5157234102224824,
+        "max_vif": 47.773892,
+        "max_vif_centered": 1.283301,
+        "durbin_watson": 2.008841,
+        "cooks_d_max": 0.107532,
+        "cooks_d_above_4n": 70,
+        "cooks_d_above_1": 0,
+        "hc3_concordance_rate": 1.0
+      }
+    ]
+  },
+  "test_evaluation": {
+    "n_test": 268,
+    "scale": "USD",
+    "evaluation_policy": "Avaliação executada uma única vez no Conjunto de Teste (268 Beneficiários), utilizando exclusivamente os parâmetros estimados no Conjunto de Treinamento.",
+    "models": {
+      "M1": {
+        "id": "M1",
+        "name": "Modelo Simples (M1)",
+        "n_test": 268,
+        "n_predictors": 1,
+        "r2": 0.09513,
+        "r2_adj": 0.091728,
+        "mae": 9657.78935,
+        "mse": 166275348.231765,
+        "rmse": 12894.779883
+      },
+      "M2": {
+        "id": "M2",
+        "name": "Modelo Múltiplo Padrão (M2)",
+        "n_test": 268,
+        "n_predictors": 8,
+        "r2": 0.806929,
+        "r2_adj": 0.800965,
+        "mae": 4177.045561,
+        "mse": 35478020.675236,
+        "rmse": 5956.342894
+      },
+      "M3": {
+        "id": "M3",
+        "name": "Modelo Múltiplo Alternativo (M3)",
+        "n_test": 268,
+        "n_predictors": 6,
+        "r2": 0.8826,
+        "r2_adj": 0.879901,
+        "mae": 2883.519068,
+        "mse": 21572935.080777,
+        "rmse": 4644.667381
+      }
+    },
+    "best_model_by_test_rmse": "M3",
+    "best_model_by_test_r2": "M3",
+    "rmse_reduction_m3_vs_m1_pct": 63.980251,
+    "rmse_reduction_m3_vs_m2_pct": 22.021491,
+    "comparison_table": [
+      {
+        "model": "M1",
+        "name": "Modelo Simples (M1)",
+        "n_predictors": 1,
+        "train_r2": 0.083921,
+        "train_r2_adj": 0.083062,
+        "train_mae": 8767.959266,
+        "train_mse": 125424692.501554,
+        "train_rmse": 11199.316609,
+        "aic": 22971.56457,
+        "bic": 22981.513528,
+        "cv_r2_mean": 0.073022,
+        "cv_r2_std": 0.059951,
+        "cv_mae_mean": 8780.509233,
+        "cv_mse_mean": 126185897.632837,
+        "cv_rmse_mean": 11223.761974,
+        "cv_rmse_std": 516.072654,
+        "test_r2": 0.09513,
+        "test_r2_adj": 0.091728,
+        "test_mae": 9657.78935,
+        "test_mse": 166275348.231765,
+        "test_rmse": 12894.779883
+      },
+      {
+        "model": "M2",
+        "name": "Modelo Múltiplo Padrão (M2)",
+        "n_predictors": 8,
+        "train_r2": 0.729906,
+        "train_r2_adj": 0.727867,
+        "train_mae": 4181.901538,
+        "train_mse": 36979860.904729,
+        "train_rmse": 6081.106882,
+        "aic": 21679.960604,
+        "bic": 21724.730914,
+        "cv_r2_mean": 0.722785,
+        "cv_r2_std": 0.031595,
+        "cv_mae_mean": 4221.963302,
+        "cv_mse_mean": 37534940.475695,
+        "cv_rmse_mean": 6123.651284,
+        "cv_rmse_std": 211.646615,
+        "test_r2": 0.806929,
+        "test_r2_adj": 0.800965,
+        "test_mae": 4177.045561,
+        "test_mse": 35478020.675236,
+        "test_rmse": 5956.342894
+      },
+      {
+        "model": "M3",
+        "name": "Modelo Múltiplo Alternativo (M3)",
+        "n_predictors": 6,
+        "train_r2": 0.826689,
+        "train_r2_adj": 0.82571,
+        "train_mae": 2956.042016,
+        "train_mse": 23728854.498389,
+        "train_rmse": 4871.227207,
+        "aic": 21201.664901,
+        "bic": 21236.486254,
+        "cv_r2_mean": 0.821038,
+        "cv_r2_std": 0.023922,
+        "cv_mae_mean": 2982.110409,
+        "cv_mse_mean": 24148131.469087,
+        "cv_rmse_mean": 4912.997423,
+        "cv_rmse_std": 115.042363,
+        "test_r2": 0.8826,
+        "test_r2_adj": 0.879901,
+        "test_mae": 2883.519068,
+        "test_mse": 21572935.080777,
+        "test_rmse": 4644.667381
+      }
+    ]
+  },
+  "figures": {
+    "eda_distribuicoes_numericas": "artifacts/figures/eda_distribuicoes_numericas.png",
+    "eda_frequencias_categoricas": "artifacts/figures/eda_frequencias_categoricas.png",
+    "eda_boxplots_custo_categorias": "artifacts/figures/eda_boxplots_custo_categorias.png",
+    "eda_dispersao_custo_tabagismo": "artifacts/figures/eda_dispersao_custo_tabagismo.png",
+    "eda_mapa_correlacao": "artifacts/figures/eda_mapa_correlacao.png",
+    "model_m1_reta_ajustada": "artifacts/figures/model_m1_reta_ajustada.png",
+    "diag_residuos_ajustados": "artifacts/figures/diag_residuos_ajustados.png",
+    "diag_qqplot_residuos": "artifacts/figures/diag_qqplot_residuos.png",
+    "diag_distancia_cook": "artifacts/figures/diag_distancia_cook.png",
+    "eval_comparacao_modelos": "artifacts/figures/eval_comparacao_modelos.png"
+  }
+}
