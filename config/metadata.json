@@ -1,0 +1,27 @@
+{
+  "title": "Determinantes do Custo Médico Individual: Análise Comparativa de Modelos de Regressão Linear em Python",
+  "subtitle": "Projeto Integrador de Análise de Dados — Pesquisa Aplicada em Estatística",
+  "authors": [
+    {
+      "name": "Integrante 1 (preencher)",
+      "affiliation": "Curso / Instituição (preencher)",
+      "email": "integrante1@instituicao.edu.br"
+    },
+    {
+      "name": "Integrante 2 (preencher)",
+      "affiliation": "Curso / Instituição (preencher)",
+      "email": "integrante2@instituicao.edu.br"
+    },
+    {
+      "name": "Integrante 3 (preencher)",
+      "affiliation": "Curso / Instituição (preencher)",
+      "email": "integrante3@instituicao.edu.br"
+    }
+  ],
+  "institution": "Instituição de Ensino Superior (preencher)",
+  "course": "Curso de Análise de Dados / Ciência de Dados (preencher)",
+  "discipline": "Estatística Aplicada — Projeto Integrador de Análise de Dados",
+  "professor": "Prof. (preencher)",
+  "city": "Cidade/UF (preencher)",
+  "year": 2026
+}
