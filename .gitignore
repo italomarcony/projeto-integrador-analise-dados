@@ -20,3 +20,6 @@ env/
 *.swo
 .vscode/
 .idea/
+
+# Optional on-demand submission bundle
+entregaveis/
