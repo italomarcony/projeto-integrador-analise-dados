@@ -28,29 +28,6 @@ DEFAULT_RESULTS_JSON = Path("artifacts/results.json")
 DEFAULT_FIGURES_DIR = Path("artifacts/figures")
 
 
-def run_eda_pipeline(
-    raw_csv_path: str | Path = DEFAULT_RAW_CSV,
-    processed_csv_path: str | Path | None = DEFAULT_PROCESSED_CSV,
-    figures_dir: str | Path = DEFAULT_FIGURES_DIR,
-) -> dict[str, Any]:
-    """Executa auditoria, limpeza determinística da Base Tratada, EDA e figuras exploratórias."""
-    base_tratada, dataset_meta, audit = prepare_base_tratada(
-        raw_csv_path=raw_csv_path,
-        processed_csv_path=processed_csv_path,
-    )
-    descriptive = compute_descriptive_statistics(base_tratada)
-    correlations = compute_correlations_and_eda_answers(base_tratada, audit)
-    figures = generate_eda_figures(base_tratada, correlations, figures_dir)
-
-    return {
-        "dataset": dataset_meta,
-        "audit": audit,
-        "descriptive": descriptive,
-        "correlations": correlations,
-        "figures": figures,
-    }
-
-
 def run_pipeline(
     raw_csv_path: str | Path = DEFAULT_RAW_CSV,
     processed_csv_path: str | Path | None = DEFAULT_PROCESSED_CSV,

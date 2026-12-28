@@ -221,6 +221,16 @@ def test_readme_documents_results_deliverables_reproduction_and_colab_in_portugu
     for topic in required_topics:
         assert topic in lower, f"Tópico obrigatório ausente no README.md: {topic!r}"
 
-    for forbidden in ("data leakage", "train set", "test set", "raw data", "holdout"):
-        assert forbidden not in lower, f"Anti-termo do GLOSSARY.md encontrado no README.md: {forbidden!r}"
+    for forbidden in (
+        "data leakage",
+        "train set",
+        "test set",
+        "raw data",
+        "holdout",
+        "sinistro",
+        "lantz (2013)",
+        "packt publishing, 2013",
+    ):
+        assert forbidden not in lower, f"Termo proibido ou inconsistente encontrado no README.md: {forbidden!r}"
+    assert "2019" in text, "Referência unificada a Lantz (2019) ausente no README.md"
 

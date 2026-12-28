@@ -183,7 +183,7 @@ Conforme a decisão arquitetural **[ADR-0002](docs/adr/0002-tested-src-with-self
 1. Acesse [Google Colab](https://colab.research.google.com/) e clique em **Arquivo → Fazer upload de notebook** (*Upload notebook*).
 2. Selecione [`notebooks/analise_comparativa_regressao.ipynb`](notebooks/analise_comparativa_regressao.ipynb).
 3. *(Opcional, recomendado para execução 100% offline)* No painel esquerdo do Colab (**Arquivos / Files**), faça upload de [`data/raw/insurance.csv`](data/raw/insurance.csv) na raiz da sessão (`/content/insurance.csv`).
-   - Caso não faça upload do CSV, o próprio notebook detecta a ausência e baixa automaticamente a **Base Bruta** diretamente do repositório público original de Lantz (2013) no GitHub.
+   - Caso não faça upload do CSV, o próprio notebook detecta a ausência e baixa automaticamente a **Base Bruta** diretamente do repositório público de Lantz (2019) no GitHub.
 4. *(Opcional)* Se desejar fixar exatamente as versões das bibliotecas do projeto, execute em uma célula inicial após subir [`requirements.txt`](requirements.txt):
    ```python
    !pip install -q -r requirements.txt
@@ -196,9 +196,9 @@ Conforme a decisão arquitetural **[ADR-0002](docs/adr/0002-tested-src-with-self
 
 ## 7. Fonte Pública da Base Bruta (`insurance.csv`)
 
-A **Base Bruta** utilizada nesta pesquisa é o conjunto público ***Medical Cost Personal Dataset*** (`insurance.csv`, 1.338 registros), originalmente compilado por **Brett Lantz** a partir de estatísticas demográficas do **US Census Bureau** para ilustrar aplicações de regressão em saúde suplementar:
+A **Base Bruta** utilizada nesta pesquisa é o conjunto público ***Medical Cost Personal Dataset*** (`insurance.csv`, 1.338 registros), compilado por **Brett Lantz** a partir de estatísticas demográficas do **US Census Bureau** para ilustrar aplicações de regressão em saúde suplementar:
 
-- **Referência bibliográfica**: LANTZ, Brett. *Machine Learning with R*. Birmingham: Packt Publishing, 2013.
+- **Referência bibliográfica**: LANTZ, Brett. *Machine Learning with R: Expert techniques for predictive modeling*. 3. ed. Birmingham: Packt Publishing, 2019.
 - **Fonte pública direta (CSV)**: [`https://raw.githubusercontent.com/stedy/Machine-Learning-with-R-datasets/master/insurance.csv`](https://raw.githubusercontent.com/stedy/Machine-Learning-with-R-datasets/master/insurance.csv)
 - **Espelho público no Kaggle**: *Medical Cost Personal Datasets* (`mirichoi0218/insurance`).
 - **Integridade verificada (SHA-256 de `data/raw/insurance.csv`)**: `505c1cbc2e63d0363bac59501563df2530aadf4cdb9cfee226f4ef32f5468281`.

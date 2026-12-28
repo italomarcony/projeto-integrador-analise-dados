@@ -14,6 +14,7 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import KFold, train_test_split
 
 from src.data import TARGET_COLUMN, TARGET_UNIT
+from src.utils import round_float
 
 
 RANDOM_STATE = 42
@@ -34,10 +35,6 @@ M2_PREDICTORS = [
 M2_PRUNED_PREDICTORS = ["age", "bmi", "children", "smoker_yes"]
 M2_INTERACTION_PREDICTORS = ["age", "bmi", "children", "smoker_yes", "bmi_smoker"]
 M3_PREDICTORS = ["age", "bmi", "children", "smoker_yes", "bmi_smoker", "age_sq"]
-
-
-def _r6(value: float) -> float:
-    return round(float(value), 6)
 
 
 def _scalar(value: Any) -> float:
@@ -182,11 +179,11 @@ def _compute_regression_metrics(
     mse = float(mean_squared_error(y_t, y_p))
     rmse = float(np.sqrt(mse))
     return {
-        "r2": _r6(r2),
-        "r2_adj": _r6(r2_a),
-        "mae": _r6(mae),
-        "mse": _r6(mse),
-        "rmse": _r6(rmse),
+        "r2": round_float(r2),
+        "r2_adj": round_float(r2_a),
+        "mae": round_float(mae),
+        "mse": round_float(mse),
+        "rmse": round_float(rmse),
     }
 
 
@@ -227,8 +224,8 @@ def _cross_validate_ols(
     }
     for key in ("r2", "r2_adj", "mae", "mse", "rmse"):
         vals = np.array([f[key] for f in fold_metrics], dtype=float)
-        summary[f"{key}_mean"] = _r6(float(vals.mean()))
-        summary[f"{key}_std"] = _r6(float(vals.std(ddof=1)))
+        summary[f"{key}_mean"] = round_float(float(vals.mean()))
+        summary[f"{key}_std"] = round_float(float(vals.std(ddof=1)))
     return summary
 
 
@@ -254,21 +251,21 @@ def _extract_coefficients(
         sig_classic = bool(classic_p[idx] < alpha)
         sig_hc3 = bool(hc3_p[idx] < alpha)
         coefficients[col] = {
-            "estimate": _r6(params[idx]),
+            "estimate": round_float(params[idx]),
             "classic": {
-                "se": _r6(classic_se[idx]),
-                "t_stat": _r6(classic_t[idx]),
+                "se": round_float(classic_se[idx]),
+                "t_stat": round_float(classic_t[idx]),
                 "p_value": float(classic_p[idx]),
-                "ci_lower": _r6(classic_ci[idx, 0]),
-                "ci_upper": _r6(classic_ci[idx, 1]),
+                "ci_lower": round_float(classic_ci[idx, 0]),
+                "ci_upper": round_float(classic_ci[idx, 1]),
                 "significant_at_05": sig_classic,
             },
             "hc3": {
-                "se": _r6(hc3_se[idx]),
-                "t_stat": _r6(hc3_t[idx]),
+                "se": round_float(hc3_se[idx]),
+                "t_stat": round_float(hc3_t[idx]),
                 "p_value": float(hc3_p[idx]),
-                "ci_lower": _r6(hc3_ci[idx, 0]),
-                "ci_upper": _r6(hc3_ci[idx, 1]),
+                "ci_lower": round_float(hc3_ci[idx, 0]),
+                "ci_upper": round_float(hc3_ci[idx, 1]),
                 "significant_at_05": sig_hc3,
             },
             "significance_consistent_classic_vs_hc3": sig_classic == sig_hc3,
@@ -304,11 +301,11 @@ def _build_global_f_test(
             "Pelo menos um coeficiente angular difere de zero (∃ j ∈ {1, …, "
             f"{n_predictors}}} tal que β_j ≠ 0), indicando poder explicativo conjunto."
         ),
-        "estatistica": _r6(f_stat),
+        "estatistica": round_float(f_stat),
         "p_valor": float(f_p),
         "df_num": df_num,
         "df_den": df_den,
-        "hc3_f_stat": _r6(hc3_f_stat),
+        "hc3_f_stat": round_float(hc3_f_stat),
         "hc3_p_value": float(hc3_f_p),
         "alfa": float(alpha),
         "decisao": (
@@ -361,9 +358,9 @@ def _fit_single_model(
 
     train_metrics = {
         **train_pred_metrics,
-        "aic": _r6(float(res_classic.aic)),
-        "bic": _r6(float(res_classic.bic)),
-        "residual_se": _r6(residual_se),
+        "aic": round_float(float(res_classic.aic)),
+        "bic": round_float(float(res_classic.bic)),
+        "residual_se": round_float(residual_se),
     }
 
     cv_summary = _cross_validate_ols(
@@ -407,6 +404,7 @@ def _fit_single_model(
 
 def _evaluate_m3_selection_candidates(
     train_df: pd.DataFrame,
+    m2_coefficients: dict[str, dict[str, Any]],
     cv_folds: int = CV_FOLDS,
     random_state: int = RANDOM_STATE,
 ) -> dict[str, Any]:
@@ -428,8 +426,8 @@ def _evaluate_m3_selection_candidates(
             build_design_matrix_m2_interaction,
         ),
         (
-            "M3_final",
-            "M3 Final (age, bmi, children, smoker, bmi × smoker, age²)",
+            "M3_alternativo",
+            "Modelo Múltiplo Alternativo (M3: age, bmi, children, smoker, bmi × smoker, age²)",
             build_design_matrix_m3,
         ),
     ]
@@ -446,10 +444,10 @@ def _evaluate_m3_selection_candidates(
                 "label": label,
                 "n_predictors": int(X_tr.shape[1] - 1),
                 "predictors": [c for c in X_tr.columns if c != "const"],
-                "train_r2": _r6(float(res.rsquared)),
-                "train_r2_adj": _r6(float(res.rsquared_adj)),
-                "aic": _r6(float(res.aic)),
-                "bic": _r6(float(res.bic)),
+                "train_r2": round_float(float(res.rsquared)),
+                "train_r2_adj": round_float(float(res.rsquared_adj)),
+                "aic": round_float(float(res.aic)),
+                "bic": round_float(float(res.bic)),
                 "cv_r2_mean": cv["r2_mean"],
                 "cv_r2_std": cv["r2_std"],
                 "cv_mae_mean": cv["mae_mean"],
@@ -459,19 +457,34 @@ def _evaluate_m3_selection_candidates(
         )
 
     best = min(candidates, key=lambda item: item["cv_rmse_mean"])
+    by_id = {c["id"]: c for c in candidates}
+    sex_p = m2_coefficients["sex_male"]["classic"]["p_value"]
+    min_reg_p = min(
+        m2_coefficients[k]["classic"]["p_value"]
+        for k in ("region_northwest", "region_southeast", "region_southwest")
+    )
+    cv_rmse_drop_interaction = (
+        by_id["M2_pruned"]["cv_rmse_mean"] - by_id["M2_pruned_interaction"]["cv_rmse_mean"]
+    )
+    sex_p_str = f"{sex_p:.3f}".replace(".", ",")
+    min_reg_p_str = f"{min_reg_p:.3f}".replace(".", ",")
+    drop_str = f"{cv_rmse_drop_interaction:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
     return {
-        "criterion": "Menor RMSE médio em validação cruzada 5-fold estritamente no Conjunto de Treinamento, aliado à parcimônia (AIC/BIC) e significância inferencial (clássica e HC3).",
+        "criterion": (
+            f"Menor RMSE médio em validação cruzada {cv_folds}-fold estritamente no Conjunto de Treinamento, "
+            "aliado à parcimônia (AIC/BIC) e significância inferencial (clássica e HC3)."
+        ),
         "cv_folds": int(cv_folds),
         "random_state": int(random_state),
         "selected_candidate": best["id"],
         "candidates": candidates,
         "justification": (
-            "No Conjunto de Treinamento, sex_male (p = 0,787) e as dummies de region (p ≥ 0,125) "
+            f"No Conjunto de Treinamento, sex_male (p = {sex_p_str}) e as dummies de region (p ≥ {min_reg_p_str}) "
             "não apresentaram significância estatística em M2 (tanto clássico quanto HC3); sua remoção "
-            "reduziu AIC/BIC e melhorou o RMSE em CV 5-fold. A inclusão da interação bmi × smoker "
-            "(motivada pela EDA e pelos resíduos de M2) reduziu o RMSE em CV em mais de US$ 1.150, e "
+            f"reduziu AIC/BIC e melhorou o RMSE em CV {cv_folds}-fold. A inclusão da interação bmi × smoker "
+            f"(motivada pela EDA e pelos resíduos de M2) reduziu o RMSE em CV em US$ {drop_str}, e "
             "a adição do termo quadrático age² promoveu ganho adicional consistente em AIC, BIC, R² "
-            "ajustado e RMSE em CV 5-fold (com menor desvio-padrão entre folds), preservando os efeitos "
+            f"ajustado e RMSE em CV {cv_folds}-fold (com menor desvio-padrão entre folds), preservando os efeitos "
             "principais age e bmi pelo princípio da hierarquia marginal e mantendo charges em USD."
         ),
     }
@@ -529,6 +542,7 @@ def fit_models_on_train(
 
     m3_selection_cv = _evaluate_m3_selection_candidates(
         train_df=train_df,
+        m2_coefficients=m2_json["coefficients"],
         cv_folds=cv_folds,
         random_state=random_state,
     )
@@ -619,14 +633,14 @@ def evaluate_models_on_test(
         "n_test": n_test,
         "scale": TARGET_UNIT,
         "evaluation_policy": (
-            "Avaliação executada uma única vez no Conjunto de Teste (20% = 268 Beneficiários), "
+            f"Avaliação executada uma única vez no Conjunto de Teste ({n_test} Beneficiários), "
             "utilizando exclusivamente os parâmetros estimados no Conjunto de Treinamento."
         ),
         "models": test_models,
         "best_model_by_test_rmse": best_by_rmse,
         "best_model_by_test_r2": best_by_r2,
-        "rmse_reduction_m3_vs_m1_pct": _r6(rmse_red_vs_m1),
-        "rmse_reduction_m3_vs_m2_pct": _r6(rmse_red_vs_m2),
+        "rmse_reduction_m3_vs_m1_pct": round_float(rmse_red_vs_m1),
+        "rmse_reduction_m3_vs_m2_pct": round_float(rmse_red_vs_m2),
         "comparison_table": comparison_table,
     }
     return test_eval_json, test_predictions

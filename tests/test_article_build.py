@@ -20,7 +20,7 @@ def _extract_pages_text(pdf_path: Path) -> list[str]:
 
 
 def _normalize_ws(text: str) -> str:
-    return re.sub(r"\s+", " ", text).strip()
+    return re.sub(r"\s+", " ", text.replace("\xad", "-")).strip()
 
 
 def test_article_builder_compiles_pdf_with_metadata_and_dynamic_data(tmp_path: Path) -> None:
@@ -154,6 +154,14 @@ def test_compiled_article_meets_academic_structure_resumo_bounds_and_ground_trut
     assert "desempenho preditivo" in lower_text
     assert "causa e efeito" in lower_text
     assert "não comprova" in lower_text
+    assert "amodal" in lower_text, "Tabela 1 e prosa devem indicar que charges é Amodal"
+
+    for forbidden in ("sinistro", "m3_final", "m3 final", "modelo final", "data leakage"):
+        assert forbidden not in lower_text, f"Termo proibido do GLOSSARY.md encontrado no PDF: {forbidden!r}"
+
+    typ_source = (REPO_ROOT / "article" / "artigo.typ").read_text(encoding="utf-8")
+    assert "eda_frequencias_categoricas.png" in typ_source, "Gráfico de barras categóricas deve estar embutido no artigo"
+    assert "M3_final" not in typ_source, "Referência proibida M3_final encontrada em article/artigo.typ"
 
     glossary_terms = [
         "Beneficiário",
@@ -209,7 +217,7 @@ def test_article_cli_builds_pdf_with_body_pages_between_8_and_12_excluding_refer
     )
     assert total_pages > body_pages, "Referências deve ocupar pelo menos 1 página após o corpo"
 
-    # Verifica presença das referências bibliográficas clássicas reais na seção Referências
+    # Verifica presença das referências bibliográficas clássicas reais e da fonte pública do dataset
     refs_text = _normalize_ws("\n".join(pages[ref_page_index:]))
     expected_authors = [
         "LANTZ",
@@ -228,5 +236,16 @@ def test_article_cli_builds_pdf_with_body_pages_between_8_and_12_excluding_refer
     ]
     for author in expected_authors:
         assert author in refs_text.upper(), f"Referência obrigatória ausente na seção Referências: {author}"
+    assert "STEDY/MACHINE-LEARNING-WITH-R-DATASETS" in refs_text.upper(), (
+        "Referência bibliográfica explícita da fonte pública do dataset (stedy/Machine-Learning-with-R-datasets) ausente"
+    )
+    assert "INSURANCE.CSV" in refs_text.upper(), (
+        "URL/referência de insurance.csv ausente na seção Referências"
+    )
+
+    full_text = _normalize_ws("\n".join(pages))
+    for leaked in ("#spl.", "#m1.", "#m2.", "#m3.", "#fmt_"):
+        assert leaked not in full_text, f"Token Typst não interpolado encontrado no PDF: {leaked!r}"
+
 
 

@@ -51,7 +51,7 @@ Este notebook foi projetado para ser **100% autocontido** (sem dependência de m
 
 1. **Bibliotecas necessárias** (todas disponíveis no `requirements.txt` e pré-instaladas ou instaláveis no Google Colab):
    `pandas`, `numpy`, `matplotlib`, `seaborn`, `scipy`, `statsmodels`, `scikit-learn`.
-2. **Base de dados (`insurance.csv`)**: o código localiza automaticamente o arquivo em `insurance.csv` (Google Colab / pasta atual), `data/raw/insurance.csv` (raiz do repositório) ou `../data/raw/insurance.csv` (pasta `notebooks/`). Caso o arquivo não esteja presente localmente, há um **download automático de fallback** a partir do repositório público original de Lantz (2013) no GitHub.
+2. **Base de dados (`insurance.csv`)**: o código localiza automaticamente o arquivo em `insurance.csv` (Google Colab / pasta atual), `data/raw/insurance.csv` (raiz do repositório) ou `../data/raw/insurance.csv` (pasta `notebooks/`). Caso o arquivo não esteja presente localmente, há um **download automático de fallback** a partir do repositório público `stedy/Machine-Learning-with-R-datasets` de Lantz (2019) no GitHub.
 3. **Ordem de execução**: execute todas as células sequencialmente (`Run All` / `Executar tudo`). Toda a modelagem utiliza semente fixa (`random_state=42`) para reprodutibilidade determinística.
 
 > **Terminologia adotada**: seguimos rigorosamente o glossário do projeto — cada registro da **Base Tratada** representa um **Beneficiário**, cuja variável resposta em dólares americanos anuais é o **Custo Médico Individual** (`charges`). A separação entre **Conjunto de Treinamento** (80%) e **Conjunto de Teste** (20%) é selada para prevenir **Vazamento de Dados**.
@@ -83,7 +83,7 @@ A precificação atuarial e o planejamento financeiro de operadoras de planos de
   4. Executar a bateria completa dos **6 diagnósticos estatísticos** (linearidade, normalidade via Shapiro-Wilk, homocedasticidade via Breusch-Pagan + HC3, multicolinearidade via VIF bruto e centrado, independência via Durbin-Watson e influência via Distância de Cook).
   5. Avaliar os três modelos **uma única vez** no **Conjunto de Teste** (20%, $n = 268$) com $R^2$, $R^2$ ajustado, MAE, MSE e RMSE em dólares americanos.
 
-### 1.3 Dicionário das Variáveis (*Medical Cost Personal Dataset* — Lantz, 2013)
+### 1.3 Dicionário das Variáveis (*Medical Cost Personal Dataset* — Lantz, 2019)
 
 | Variável | Tipo | Descrição |
 | :--- | :--- | :--- |
@@ -97,10 +97,10 @@ A precificação atuarial e o planejamento financeiro de operadoras de planos de
 
 ### 1.4 Hipóteses de Pesquisa
 
-- **$H_1$ (Efeito etário positivo)**: o avanço da idade (`age`) associa-se positivamente ao **Custo Médico Individual**, porém explica apenas uma fração modesta da variabilidade total quando considerada isoladamente em **M1**.
-- **$H_2$ (Predominância do tabagismo)**: a condição de tabagismo (`smoker`) constitui o principal fator explicativo isolado do **Custo Médico Individual**, elevando substancialmente o $R^2$ ao passar de **M1** para **M2**.
-- **$H_3$ (Efeito sinérgico `bmi × smoker` e curvatura `age²`)**: o efeito do IMC sobre os custos é fortemente condicionado ao tabagismo e a progressão etária apresenta leve aceleração quadrática; incorporar `bmi × smoker` e `age²` com remoção parcimoniosa de variáveis não significativas em **M3** (mantendo a escala original em USD) melhora simultaneamente os diagnósticos de especificação e o erro preditivo (RMSE/MAE).
-- **$H_4$ (Irrelevância marginal de sexo e região)**: controlados idade, IMC, dependentes e tabagismo, `sex` e `region` não exibem efeito estatisticamente significativo ao nível $\alpha = 0,05$.
+- **$H_1$ (Efeito etário positivo)**: idade (`age`) apresenta associação positiva com o **Custo Médico Individual**, porém explica apenas uma fração modesta da variabilidade total quando considerada isoladamente em **M1**.
+- **$H_2$ (Predominância do tabagismo)**: tabagismo (`smoker`) exerce o maior efeito positivo isolado sobre o **Custo Médico Individual**, elevando substancialmente o $R^2$ ao passar de **M1** para **M2**.
+- **$H_3$ (Interação `bmi × smoker`)**: o efeito do IMC (`bmi`) é fortemente potencializado entre fumantes (interação `bmi × smoker`), e incorporar essa interação junto ao termo quadrático `age²` em **M3** (mantendo a escala original em USD) aprimora os diagnósticos e o erro preditivo.
+- **$H_4$ (Contribuição marginal de sexo e região)**: sexo (`sex`) e região (`region`) apresentam contribuição explicativa marginal ou estatisticamente não significativa ($\alpha = 0,05$) após o controle dos demais fatores.
 """
         )
     )
@@ -123,6 +123,7 @@ Nesta etapa configuramos o ambiente exclusivamente com bibliotecas científicas 
             r"""
 import hashlib
 import json
+import os
 import urllib.request
 from pathlib import Path
 
@@ -359,17 +360,31 @@ Nesta seção examinamos a distribuição univariada de todas as variáveis da *
             r"""
 # 3.1 Estatística descritiva completa das variáveis quantitativas
 desc_rows = []
+descriptive_summary = {}
 for col in QUANTITATIVE_COLUMNS:
     s = base_tratada[col].astype(float)
     q1, q2, q3 = float(s.quantile(0.25)), float(s.quantile(0.50)), float(s.quantile(0.75))
-    mode_val = float(s.mode().iloc[0])
+    modes = s.mode()
+    mode_count = int((s == modes.iloc[0]).sum()) if not modes.empty else 0
+    is_amodal = mode_count <= 1
+    mode_val = None if is_amodal else float(modes.iloc[0])
+    mode_display = "Amodal" if is_amodal else (f"{int(round(mode_val))}" if col in ("age", "children") else fmt_ptbr(mode_val, 2))
+    descriptive_summary[col] = {
+        "n": int(s.count()),
+        "mean": float(s.mean()),
+        "median": q2,
+        "mode": mode_val,
+        "mode_count": mode_count,
+        "is_amodal": is_amodal,
+        "mode_label": "Amodal" if is_amodal else str(mode_val),
+    }
     desc_rows.append(
         {
             "Variável": col,
             "n": int(s.count()),
             "Média": float(s.mean()),
             "Mediana (Q2)": q2,
-            "Moda": mode_val,
+            "Moda": mode_display,
             "Variância": float(s.var(ddof=1)),
             "Desvio-Padrão": float(s.std(ddof=1)),
             "Mínimo": float(s.min()),
@@ -385,6 +400,7 @@ for col in QUANTITATIVE_COLUMNS:
 
 desc_quant_df = pd.DataFrame(desc_rows).set_index("Variável")
 print("Tabela 1 — Estatísticas descritivas das variáveis quantitativas (Base Tratada, n = 1.337):")
+print("Nota: charges possui 1.337 valores monetários contínuos distintos (frequência máxima = 1), sendo estatisticamente amodal.")
 display(desc_quant_df.T)
 
 # 3.2 Frequências das variáveis categóricas e Custo Médico Individual por grupo
@@ -467,6 +483,44 @@ for ax, (col, title, xlabel, use_kde, bins) in zip(axes.flat, specs):
 
 fig.suptitle("Distribuições das Variáveis Quantitativas na Base Tratada (n = 1.337)", y=0.98)
 fig.tight_layout(rect=(0, 0, 1, 0.95))
+plt.show()
+
+# Figura 1B — Gráficos de barras das frequências das variáveis categóricas (sex, smoker, region)
+fig, axes = plt.subplots(1, 3, figsize=(12.2, 4.2))
+cat_specs = [
+    ("smoker", "Condição de Tabagismo", SMOKER_LABELS, [PRIMARY_BLUE, ACCENT_CORAL]),
+    ("sex", "Sexo Biológico", SEX_LABELS, [SECONDARY_TEAL, PRIMARY_BLUE]),
+    ("region", "Região de Residência (EUA)", REGION_LABELS, [PRIMARY_BLUE, SECONDARY_TEAL, ACCENT_CORAL, SOFT_GOLD]),
+]
+
+for ax, (col, title, label_map, palette) in zip(axes, cat_specs):
+    counts = base_tratada[col].value_counts()
+    order = sorted(counts.index.tolist())
+    values = [int(counts[k]) for k in order]
+    labels = [label_map[k] for k in order]
+
+    bars = ax.bar(labels, values, color=palette[: len(order)], alpha=0.88, edgecolor="white", width=0.58)
+    for bar, val in zip(bars, values):
+        pct = (val / n_clean) * 100.0
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            val + n_clean * 0.015,
+            f"{val}\n({fmt_ptbr(pct, 1)}%)",
+            ha="center",
+            va="bottom",
+            fontsize=8.5,
+            fontweight="bold",
+            color=NEUTRAL_SLATE,
+        )
+
+    ax.set_title(title)
+    ax.set_ylabel("Beneficiários (n)")
+    ax.set_ylim(0, max(values) * 1.22)
+    if col == "region":
+        ax.tick_params(axis="x", rotation=15)
+
+fig.suptitle("Frequências Absolutas e Relativas das Variáveis Categóricas (n = 1.337)", y=0.98)
+fig.tight_layout(rect=(0, 0, 1, 0.93))
 plt.show()
 """
         )
@@ -993,7 +1047,7 @@ candidate_specs = [
     ("M2_full", "M2 Completo (6 variáveis: age, bmi, children, smoker, sex, region)", build_X_m2),
     ("M2_pruned", "M2 Parcimonioso (sem sex e region, não significativos em α = 5%)", build_X_m2_pruned),
     ("M2_pruned_interaction", "M2 Parcimonioso + interação bmi × smoker", build_X_m2_interaction),
-    ("M3_final", "M3 Final (age, bmi, children, smoker, bmi × smoker, age²)", build_X_m3),
+    ("M3_alternativo", "Modelo Múltiplo Alternativo (M3: age, bmi, children, smoker, bmi × smoker, age²)", build_X_m3),
 ]
 
 m3_selection_candidates = []
@@ -1096,7 +1150,7 @@ plt.show()
 - **Seleção e Interpretação do Modelo Múltiplo Alternativo (M3)**:
   - Remover `sex` e `region` (`M2_pruned`) reduz AIC/BIC e melhora o RMSE em CV 5-fold (de US\$ 6.123,65 para US\$ 6.112,29).
   - Adicionar a interação `bmi × smoker` (`M2_pruned_interaction`) provoca um salto expressivo: o RMSE em CV cai mais de **US\$ 1.150** (para US\$ 4.952,87) e o $R^2$ de CV sobe de 0,7239 para 0,8181.
-  - Por fim, incluir o termo quadrático `age²` (`M3_final`) reduz adicionalmente AIC (21.201,66), BIC (21.236,49) e RMSE em CV 5-fold (**US\$ 4.913,00 ± US\$ 115,04**), atingindo $R^2_{\text{treino}} = 82{,}67\%$.
+  - Por fim, incluir o termo quadrático `age²` (`M3_alternativo`) reduz adicionalmente AIC (21.201,66), BIC (21.236,49) e RMSE em CV 5-fold (**US\$ 4.913,00 ± US\$ 115,04**), atingindo $R^2_{\text{treino}} = 82{,}67\%$.
   - **Interpretação da interação e do termo quadrático**: pelo *princípio da hierarquia marginal*, os efeitos principais `age` e `bmi` são mantidos no modelo e interpretados em conjunto com seus termos de ordem superior. Entre não fumantes (`smoker_yes = 0`), o efeito do IMC é praticamente nulo ($-3{,}95$ USD por ponto, $p = 0{,}888$); entre fumantes (`smoker_yes = 1`), cada ponto adicional de IMC eleva o custo em **US\$ 1.451,69** ($-3{,}95 + 1.455{,}64$, $p_{\text{interação}} < 0{,}001$ clássico e HC3). O coeficiente positivo e significativo de `age²` ($+4{,}3130$, $p < 0{,}001$) revela aceleração convexa do custo com o envelhecimento (efeito marginal $\frac{\partial \hat{y}}{\partial \text{age}} = -82{,}32 + 8{,}626 \cdot \text{age}$, positivo em toda a faixa adulta de 18 a 64 anos).
 """
         )
@@ -1436,7 +1490,7 @@ plt.show()
 | Diagnóstico | 1. Objetivo | 2. $H_0$ | 3. $H_1$ / Critério | 4–5. Estatística e $p$-valor (M1 / M2 / M3) | 6–7. $\alpha$ e Decisão Estatística | 8. Interpretação Substantiva e Limitações |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **1. Linearidade (Resíduos vs. Ajustados + LOWESS)** | Verificar adequação da forma funcional e ausência de padrão sistemático nos resíduos. | Esperança condicional dos resíduos nula em toda a faixa de $\hat{y}$ ($E[\varepsilon \mid X] = 0$). | Presença de curvatura, separação em bandas ou padrão sistemático na curva LOWESS. | Corr($\hat{y}, |e|$): M1 = $-0{,}0527$; M2 = $0{,}4837$; **M3 = $0{,}1590$**. | Inspeção qualitativa + LOWESS: M1 e M2 exibem forte erro de especificação; **M3 elimina o padrão estrutural**. | M1 separa-se em duas faixas (omissão de `smoker`); M2 exibe leque/curvatura (omissão de `bmi × smoker`); M3 centraliza os resíduos ao redor de zero, mantendo apenas cauda positiva esporádica. *Limitação*: análise gráfica é qualitativa, sendo complementada por Breusch-Pagan e CV. |
-| **2. Normalidade (Shapiro-Wilk + Q-Q Plot)** | Testar se os resíduos seguem distribuição normal. | Os resíduos provêm de população normal. | Os resíduos não seguem distribuição normal. | M1: $W = 0{,}6622$ ($p < 0{,}001$); M2: $W = 0{,}8830$ ($p < 0{,}001$); **M3: $W = 0{,}6231$ ($p < 0{,}001$)**. | $\alpha = 0{,}05$: **rejeita-se $H_0$** nos três modelos. | Reflete a cauda superior pesada de sinistros médicos atípicos elevados. Com $n = 1.069$, o Teorema Central do Limite assegura validade assintótica dos estimadores MQO e testes $t/F$ (reforçados por HC3). *Limitação*: Shapiro-Wilk tem altíssimo poder em amostras grandes e intervalos de predição individuais sob normalidade subestimam a cauda direita. |
+| **2. Normalidade (Shapiro-Wilk + Q-Q Plot)** | Testar se os resíduos seguem distribuição normal. | Os resíduos provêm de população normal. | Os resíduos não seguem distribuição normal. | M1: $W = 0{,}6622$ ($p < 0{,}001$); M2: $W = 0{,}8830$ ($p < 0{,}001$); **M3: $W = 0{,}6231$ ($p < 0{,}001$)**. | $\alpha = 0{,}05$: **rejeita-se $H_0$** nos três modelos. | Reflete a cauda superior pesada de despesas médicas atípicas elevadas. Com $n = 1.069$, o Teorema Central do Limite assegura validade assintótica dos estimadores MQO e testes $t/F$ (reforçados por HC3). *Limitação*: Shapiro-Wilk tem altíssimo poder em amostras grandes e intervalos de predição individuais sob normalidade subestimam a cauda direita. |
 | **3. Homocedasticidade (Breusch-Pagan + HC3)** | Verificar se a variância dos erros é constante em função dos preditores. | Homocedasticidade: $\text{Var}(\varepsilon_i \mid X_i) = \sigma^2$. | Heterocedasticidade: variância varia linearmente com os regressores. | M1: $LM = 0{,}64$ ($p = 0{,}4222$); **M2: $LM = 86{,}49$ ($p < 0{,}001$)**; **M3: $LM = 5{,}22$ ($p = 0{,}5157$)**. | $\alpha = 0{,}05$: **rejeita-se $H_0$ em M2**; não se rejeita em M1 (variância bimodal uniforme) nem em **M3**. | A inclusão de `bmi × smoker` e `age²` reduziu drasticamente a estatística $LM$ (de 86,49 em M2 para 5,22 em M3), eliminando a heterocedasticidade linear detectável. A verificação com **Erro-Padrão Robusto (HC3)** confirmou **100% de concordância** na significância dos parâmetros em M1 (2/2), M2 (9/9) e M3 (7/7). *Limitação*: Breusch-Pagan testa apenas dependência linear da variância e é sensível a caudas pesadas. |
 | **4. Multicolinearidade (VIF bruto e centrado)** | Quantificar inflação da variância dos coeficientes por colinearidade entre preditores. | Ausência de colinearidade problemática ($\text{VIF} < 5$). | Atenção moderada ($\text{VIF} > 5$) ou severa ($\text{VIF} > 10$). | M1: N/A ($p=1$); M2: máx. = **1,68**; M3: bruto máx. = 47,77; **centrado máx. = 1,28**. | Limiares 5 e 10: **ausência de multicolinearidade real** em M2 e M3. | Em M2 todos os VIFs ficam entre 1,00 e 1,68. Em M3, o VIF bruto elevado em `age`/`age²` e `smoker`/`bmi_smoker` é puramente estrutural/algébrico; ao centrar `age` e `bmi` na média do treino, todos os VIFs caem para $[1{,}00;\ 1{,}28]$. *Limitação*: coeficientes de efeitos principais não centrados não devem ser interpretados isoladamente dos termos de ordem superior. |
 | **5. Independência (Durbin-Watson)** | Avaliar ausência de autocorrelação serial de 1ª ordem nos resíduos. | Não há autocorrelação de 1ª ordem ($\rho_1 = 0$). | Existe autocorrelação ($\rho_1 \neq 0$); referência $DW \in [1{,}5;\ 2{,}5]$. | M1: $DW = 1{,}8978$; M2: $DW = 1{,}9664$; **M3: $DW = 2{,}0088$**. | $\alpha = 0{,}05$: todos na faixa $[1{,}5;\ 2{,}5]$ (próximos de 2,0); compatível com não rejeição de $H_0$. | Não há dependência serial entre observações adjacentes. Como a base é transversal (corte transversal de Beneficiários), a independência decorre primordialmente do delineamento amostral. *Limitação*: em dados transversais, $DW$ depende da ordenação das linhas e não captura eventual agrupamento familiar não registrado. |
@@ -1643,9 +1697,9 @@ A progressão metodológica conduzida neste estudo — da auditoria rigorosa sem
 
 ---
 
-### Auditoria Automática de Paridade Numérica (Seam 2)
+### 7.4 Quadro-Síntese Executivo dos Resultados
 
-A célula final abaixo serializa em JSON compacto todas as métricas-chave computadas de forma 100% independente por este notebook, permitindo a verificação automatizada de paridade numérica com o pipeline analítico do repositório (`artifacts/results.json`).
+A célula final consolida os indicadores centrais de desempenho explicativo, erro preditivo em dólares americanos (USD), critérios de parcimônia e diagnósticos estatísticos dos três modelos avaliados.
 """
         )
     )
@@ -1653,42 +1707,87 @@ A célula final abaixo serializa em JSON compacto todas as métricas-chave compu
     cells.append(
         _code(
             r"""
-# Serialização compacta para verificação automatizada de paridade numérica (Seam 2)
-parity_payload = {
-    "dataset": {
-        "n_raw": n_raw,
-        "n_clean": n_clean,
-        "total_missing": total_missing,
-        "exact_duplicates_count": exact_duplicates_count,
-    },
-    "split": {
-        "n_train": int(len(train_df)),
-        "n_test": int(len(test_df)),
-        "index_overlap_count": int(index_overlap),
-        "train_indices_sha256": train_indices_sha256,
-        "test_indices_sha256": test_indices_sha256,
-    },
-    "correlations": {
-        "pearson_with_charges": pearson_with_charges,
-        "spearman_with_charges": spearman_with_charges,
-        "bmi_charges_by_smoker": bmi_by_smoker,
-    },
-    "models": models_summary,
-    "m3_selection_cv": m3_selection_candidates,
-    "diagnostics": diagnostics_summary,
-    "test_evaluation": {
-        "n_test": int(len(test_df)),
-        "models": test_metrics_by_model,
-        "best_model_by_test_rmse": best_model_by_rmse,
-        "best_model_by_test_r2": best_model_by_r2,
-        "rmse_reduction_m3_vs_m1_pct": float(rmse_red_vs_m1_pct),
-        "rmse_reduction_m3_vs_m2_pct": float(rmse_red_vs_m2_pct),
-    },
-}
+# Quadro-síntese executivo em português para leitura direta do notebook entregue
+executive_rows = []
+for model_id in ("M1", "M2", "M3"):
+    tm = models_summary[model_id]["train_metrics"]
+    cv = models_summary[model_id]["cv_5fold"]
+    te = test_metrics_by_model[model_id]
+    dg = diagnostics_summary[model_id]
+    vif_info = dg["multicolinearidade"]
+    vif_label = (
+        "N/A"
+        if vif_info["max_vif"] is None
+        else (
+            f"{fmt_ptbr(vif_info['max_vif'], 2)} (centr. {fmt_ptbr(vif_info['max_vif_centered'], 2)})"
+            if vif_info["max_vif_centered"] is not None
+            else fmt_ptbr(vif_info["max_vif"], 2)
+        )
+    )
+    executive_rows.append(
+        {
+            "Modelo": models_summary[model_id]["name"],
+            "p": models_summary[model_id]["n_predictors"],
+            "R² Teste": fmt_ptbr(te["r2"], 4),
+            "R² aj. Teste": fmt_ptbr(te["r2_adj"], 4),
+            "MAE Teste (USD)": f"US$ {fmt_ptbr(te['mae'], 2)}",
+            "RMSE Teste (USD)": f"US$ {fmt_ptbr(te['rmse'], 2)}",
+            "RMSE CV 5-fold (USD)": f"US$ {fmt_ptbr(cv['rmse_mean'], 2)} ± {fmt_ptbr(cv['rmse_std'], 2)}",
+            "AIC": fmt_ptbr(tm["aic"], 1),
+            "Breusch-Pagan (p)": fmt_pvalue_ptbr(dg["homocedasticidade"]["p_valor"]),
+            "VIF Máx.": vif_label,
+            "Cook Máx.": fmt_ptbr(dg["observacoes_influentes"]["max_cooks_d"], 4),
+            "HC3": f"{dg['homocedasticidade']['hc3_concordance_rate'] * 100:.0f}%",
+        }
+    )
 
-print("PARITY_JSON_START")
-print(json.dumps(parity_payload, ensure_ascii=False, sort_keys=True))
-print("PARITY_JSON_END")
+print("Tabela 7 — Quadro-Síntese Executivo da Pesquisa Aplicada (Base Tratada: 1.337 Beneficiários):")
+display(pd.DataFrame(executive_rows).set_index("Modelo"))
+print(
+    f"\nModelo recomendado: {models_summary[best_model_by_rmse]['name']} "
+    f"(redução de {fmt_ptbr(rmse_red_vs_m1_pct, 2)}% no RMSE vs. M1 e "
+    f"{fmt_ptbr(rmse_red_vs_m2_pct, 2)}% vs. M2 no Conjunto de Teste)."
+)
+
+# Exportação opcional de paridade numérica exclusivamente quando PARITY_OUTPUT_PATH estiver definido
+parity_output_path = os.environ.get("PARITY_OUTPUT_PATH")
+if parity_output_path:
+    parity_payload = {
+        "dataset": {
+            "n_raw": n_raw,
+            "n_clean": n_clean,
+            "total_missing": total_missing,
+            "exact_duplicates_count": exact_duplicates_count,
+        },
+        "descriptive": descriptive_summary,
+        "split": {
+            "n_train": int(len(train_df)),
+            "n_test": int(len(test_df)),
+            "index_overlap_count": int(index_overlap),
+            "train_indices_sha256": train_indices_sha256,
+            "test_indices_sha256": test_indices_sha256,
+        },
+        "correlations": {
+            "pearson_with_charges": pearson_with_charges,
+            "spearman_with_charges": spearman_with_charges,
+            "bmi_charges_by_smoker": bmi_by_smoker,
+        },
+        "models": models_summary,
+        "m3_selection_cv": m3_selection_candidates,
+        "diagnostics": diagnostics_summary,
+        "test_evaluation": {
+            "n_test": int(len(test_df)),
+            "models": test_metrics_by_model,
+            "best_model_by_test_rmse": best_model_by_rmse,
+            "best_model_by_test_r2": best_model_by_r2,
+            "rmse_reduction_m3_vs_m1_pct": float(rmse_red_vs_m1_pct),
+            "rmse_reduction_m3_vs_m2_pct": float(rmse_red_vs_m2_pct),
+        },
+    }
+    Path(parity_output_path).write_text(
+        json.dumps(parity_payload, ensure_ascii=False, sort_keys=True),
+        encoding="utf-8",
+    )
 """
         )
     )

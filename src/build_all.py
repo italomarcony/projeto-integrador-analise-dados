@@ -15,7 +15,6 @@ Uso:
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import shutil
 import tempfile
@@ -44,6 +43,7 @@ from src.slides_builder import (
     DEFAULT_OUTPUT_PATH as DEFAULT_SLIDES_OUTPUT,
     build_presentation,
 )
+from src.utils import sha256_file
 
 
 DEFAULT_RAW_CSV = REPO_ROOT / REL_RAW_CSV
@@ -52,14 +52,6 @@ DEFAULT_RESULTS_JSON = REPO_ROOT / REL_RESULTS_JSON
 DEFAULT_FIGURES_DIR = REPO_ROOT / REL_FIGURES_DIR
 DEFAULT_SCRIPT_PATH = REPO_ROOT / "presentation" / "roteiro_apresentacao.md"
 DEFAULT_REQUIREMENTS_PATH = REPO_ROOT / "requirements.txt"
-
-
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(65_536), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def verify_deliverables(
@@ -98,7 +90,7 @@ def verify_deliverables(
                 "path": str(path),
                 "exists": exists,
                 "size_bytes": size_bytes,
-                "sha256": _sha256_file(path) if valid else None,
+                "sha256": sha256_file(path) if valid else None,
             }
         )
 

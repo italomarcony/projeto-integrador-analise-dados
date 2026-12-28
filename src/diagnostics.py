@@ -13,10 +13,7 @@ from statsmodels.stats.outliers_influence import variance_inflation_factor
 from statsmodels.stats.stattools import durbin_watson
 
 from src.modeling import ALPHA
-
-
-def _r6(value: float) -> float:
-    return round(float(value), 6)
+from src.utils import round_float
 
 
 def _compute_vif_dict(X: pd.DataFrame) -> dict[str, float]:
@@ -25,7 +22,7 @@ def _compute_vif_dict(X: pd.DataFrame) -> dict[str, float]:
     for idx, col in enumerate(X.columns):
         if col == "const":
             continue
-        vifs[col] = _r6(float(variance_inflation_factor(values, idx)))
+        vifs[col] = round_float(float(variance_inflation_factor(values, idx)))
     return vifs
 
 
@@ -86,7 +83,7 @@ def _linearity_diagnostic(
             "Com a introdução da interação bmi × smoker e do termo quadrático age², a nuvem de "
             "resíduos concentra-se de forma muito mais homogênea ao redor da linha zero ao longo "
             "de toda a faixa de valores ajustados, eliminando o padrão sistemático observado em M1 e M2 "
-            "(permanecendo apenas uma cauda superior assimétrica de sinistros atípicos elevados)."
+            "(permanecendo apenas uma cauda superior assimétrica de despesas médicas atípicas elevadas)."
         ),
     }
 
@@ -95,12 +92,12 @@ def _linearity_diagnostic(
             f"Avaliar a adequação da forma funcional linear e a ausência de padrões sistemáticos "
             f"nos resíduos do {model_name} no Conjunto de Treinamento."
         ),
-        "residual_mean": _r6(float(np.mean(residuals))),
-        "residual_std": _r6(float(np.std(residuals, ddof=1))),
-        "max_abs_residual": _r6(float(np.max(np.abs(residuals)))),
-        "corr_fitted_resid": _r6(corr_fr),
-        "corr_fitted_abs_resid": _r6(corr_f_abs_r),
-        "corr_fitted_sq_resid": _r6(corr_f_sq_r),
+        "residual_mean": round_float(float(np.mean(residuals))),
+        "residual_std": round_float(float(np.std(residuals, ddof=1))),
+        "max_abs_residual": round_float(float(np.max(np.abs(residuals)))),
+        "corr_fitted_resid": round_float(corr_fr),
+        "corr_fitted_abs_resid": round_float(corr_f_abs_r),
+        "corr_fitted_sq_resid": round_float(corr_f_sq_r),
         "interpretacao": interp_by_model[model_id],
         "limitacoes": (
             "A inspeção gráfica de resíduos vs. valores ajustados é qualitativa e sensível "
@@ -128,11 +125,11 @@ def _normality_diagnostic(
         ),
         "h0": "Os resíduos do modelo provêm de uma população com distribuição normal.",
         "h1": "Os resíduos do modelo não seguem distribuição normal.",
-        "estatistica": _r6(float(w_stat)),
+        "estatistica": round_float(float(w_stat)),
         "p_valor": float(p_val),
         "alfa": float(alpha),
-        "residual_skewness": _r6(skew),
-        "residual_excess_kurtosis": _r6(kurt),
+        "residual_skewness": round_float(skew),
+        "residual_excess_kurtosis": round_float(kurt),
         "decisao": (
             f"Rejeita-se H₀ ao nível α = {alpha:.2f} (W = {w_stat:.4f}, p < 0,001)."
             if reject
@@ -216,16 +213,16 @@ def _homoscedasticity_diagnostic(
         ),
         "h0": "Os resíduos apresentam variância constante (homocedasticidade: Var(ε_i | X_i) = σ²).",
         "h1": "A variância dos resíduos depende linearmente de pelo menos um preditor (heterocedasticidade).",
-        "estatistica": _r6(float(lm_stat)),
+        "estatistica": round_float(float(lm_stat)),
         "p_valor": float(lm_p),
-        "f_stat": _r6(float(f_stat)),
+        "f_stat": round_float(float(f_stat)),
         "f_p_value": float(f_p),
         "alfa": float(alpha),
         "hc3_concordant_params": int(concordant),
         "hc3_total_params": int(total_params),
-        "hc3_concordance_rate": _r6(concordant / total_params) if total_params else 1.0,
-        "min_se_ratio_hc3_to_classic": _r6(min_se_ratio),
-        "max_se_ratio_hc3_to_classic": _r6(max_se_ratio),
+        "hc3_concordance_rate": round_float(concordant / total_params) if total_params else 1.0,
+        "min_se_ratio_hc3_to_classic": round_float(min_se_ratio),
+        "max_se_ratio_hc3_to_classic": round_float(max_se_ratio),
         "decisao": decisao,
         "interpretacao": interpretacao,
         "limitacoes": (
@@ -269,7 +266,7 @@ def _multicollinearity_diagnostic(
             ),
             "criterio": "VIF < 5 indica ausência de multicolinearidade preocupante; VIF > 10 indica colinearidade severa.",
             "vif_by_predictor": vif_raw,
-            "max_vif": _r6(max_vif_raw),
+            "max_vif": round_float(max_vif_raw),
             "moderate_collinearity_gt_5": bool(max_vif_raw > 5.0),
             "severe_collinearity_gt_10": bool(max_vif_raw > 10.0),
             "decisao": (
@@ -304,9 +301,9 @@ def _multicollinearity_diagnostic(
             "(limiar crítico: VIF > 5 moderado; VIF > 10 severo)."
         ),
         "vif_by_predictor": vif_raw,
-        "max_vif": _r6(max_vif_raw),
+        "max_vif": round_float(max_vif_raw),
         "vif_centered_by_predictor": vif_centered,
-        "max_vif_centered": _r6(max_vif_centered),
+        "max_vif_centered": round_float(max_vif_centered),
         "structural_collinearity_explained": True,
         "non_structural_collinearity_detected": non_structural,
         "decisao": (
@@ -345,7 +342,7 @@ def _independence_diagnostic(
         ),
         "h0": "Não há autocorrelação de primeira ordem nos resíduos (ρ₁ = 0).",
         "h1": "Existe autocorrelação de primeira ordem nos resíduos (ρ₁ ≠ 0).",
-        "estatistica": _r6(dw_stat),
+        "estatistica": round_float(dw_stat),
         "alfa": float(alpha),
         "faixa_referencia": [1.5, 2.5],
         "decisao": (
@@ -395,14 +392,14 @@ def _influential_observations_diagnostic(
         top_5.append(
             {
                 "beneficiary_index": orig_idx,
-                "cooks_d": _r6(float(cooks_arr[pos])),
+                "cooks_d": round_float(float(cooks_arr[pos])),
                 "age": int(row["age"]),
-                "bmi": _r6(float(row["bmi"])),
+                "bmi": round_float(float(row["bmi"])),
                 "children": int(row["children"]),
                 "smoker": str(row["smoker"]),
-                "charges": _r6(float(row["charges"])),
-                "predicted": _r6(float(fitted_vals[pos])),
-                "residual": _r6(float(resid_vals[pos])),
+                "charges": round_float(float(row["charges"])),
+                "predicted": round_float(float(fitted_vals[pos])),
+                "residual": round_float(float(resid_vals[pos])),
             }
         )
 
@@ -418,11 +415,11 @@ def _influential_observations_diagnostic(
         ),
         "n_train": n_train,
         "threshold_4_over_n": float(threshold_4n),
-        "threshold_severe": _r6(threshold_severe),
+        "threshold_severe": round_float(threshold_severe),
         "count_above_4_over_n": above_4n,
-        "pct_above_4_over_n": _r6((above_4n / n_train) * 100.0) if n_train else 0.0,
+        "pct_above_4_over_n": round_float((above_4n / n_train) * 100.0) if n_train else 0.0,
         "count_above_1": above_1,
-        "max_cooks_d": _r6(max_d),
+        "max_cooks_d": round_float(max_d),
         "top_5_influential": top_5,
         "decisao": (
             f"Nenhuma observação ultrapassa o limiar crítico D_i > 1,0 (máximo D = {max_d:.4f}); "
@@ -432,11 +429,11 @@ def _influential_observations_diagnostic(
         "interpretacao": (
             f"Os coeficientes do {model_name} não são dominados por nenhum Beneficiário isolado "
             f"(D_máx = {max_d:.4f} ≪ 1,0). As observações com maior Distância de Cook correspondem "
-            "a casos reais de custos médicos elevados inesperados (como não fumantes com sinistros "
-            "atípicos ou fumantes com IMC extremo), cuja exclusão arbitrária enviesaria o risco atuarial."
+            "a casos reais de custos médicos elevados inesperados (como não fumantes com despesas médicas "
+            "atípicas ou fumantes com IMC extremo), cuja exclusão arbitrária enviesaria o risco atuarial."
         ),
         "limitacoes": (
-            "O ponto de corte 4/n é conservador em amostras grandes (n = 1.069) e tende a sinalizar "
+            f"O ponto de corte 4/n é conservador em amostras grandes (n = {n_train:,}".replace(",", ".") + ") e tende a sinalizar "
             "cerca de 5%–8% das observações mesmo em dados legítimos; por isso deve ser interpretado "
             "em conjunto com o limiar D_i > 1,0 e a plausibilidade substantiva dos registros."
         ),
