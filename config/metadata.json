@@ -3,25 +3,15 @@
   "subtitle": "Projeto Integrador de Análise de Dados — Pesquisa Aplicada em Estatística",
   "authors": [
     {
-      "name": "Integrante 1 (preencher)",
-      "affiliation": "Curso / Instituição (preencher)",
-      "email": "integrante1@instituicao.edu.br"
-    },
-    {
-      "name": "Integrante 2 (preencher)",
-      "affiliation": "Curso / Instituição (preencher)",
-      "email": "integrante2@instituicao.edu.br"
-    },
-    {
-      "name": "Integrante 3 (preencher)",
-      "affiliation": "Curso / Instituição (preencher)",
-      "email": "integrante3@instituicao.edu.br"
+      "name": "Ítalo Marcony Souza Silva",
+      "affiliation": "Matrícula: 202627050013 • Matriz 972 • 1º Período (EAD)",
+      "email": "Programação para Análise de Dados em Python — 20262.1.705.1 (EAD)"
     }
   ],
-  "institution": "Instituição de Ensino Superior (preencher)",
-  "course": "Curso de Análise de Dados / Ciência de Dados (preencher)",
+  "institution": "Curso de Programação para Análise de Dados em Python (EAD)",
+  "course": "Turma 20262.1.705.1 (EAD) • Matriz 972 • 1º Período",
   "discipline": "Estatística Aplicada — Projeto Integrador de Análise de Dados",
-  "professor": "Prof. (preencher)",
-  "city": "Cidade/UF (preencher)",
+  "professor": "",
+  "city": "Brasil (EAD)",
   "year": 2026
 }

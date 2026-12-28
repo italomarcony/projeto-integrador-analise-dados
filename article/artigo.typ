@@ -307,7 +307,11 @@
   )
   #v(4pt)
   #text(size: 8pt, fill: muted)[
-    #meta.discipline • Orientação: #meta.professor • #meta.city, #meta.year
+    #if meta.at("professor", default: "") != "" [
+      #meta.discipline • Orientação: #meta.professor • #meta.city, #meta.year
+    ] else [
+      #meta.discipline • #meta.city, #meta.year
+    ]
   ]
 ]
 
